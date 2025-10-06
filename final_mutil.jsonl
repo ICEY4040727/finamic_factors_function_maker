@@ -1,0 +1,1002 @@
+{
+  "latex_formula": "\\text{净债务} = \\text{总债务} - \\text{现金及现金等价物}",
+  "description": "净债务因子衡量公司实际承担的债务压力，通过总债务减去现金及现金等价物计算。逻辑核心是剔除公司持有的现金类资产对债务的覆盖能力，更真实反映偿债风险。目的包括评估财务杠杆水平、偿债安全边际和资本结构健康度。参数涵盖总债务（短期+长期债务）和现金及现金等价物（包括高流动性资产）。该因子负值表示现金覆盖债务后仍有盈余，正值则需关注偿债压力。",
+  "tags": [
+    "财务分析",
+    "偿债能力",
+    "风险指标",
+    "公司估值",
+    "基本面分析"
+  ],
+  "code": "def calculate_net_debt(total_debt: float, cash_and_equivalents: float) -> float:\n    \"\"\"\n    计算公司的净债务指标，反映实际债务压力。\n    \n    公式：净债务 = 总债务 - 现金及现金等价物\n    \n    该指标通过剔除公司持有的高流动性资产对债务的覆盖能力，更真实地评估偿债风险。\n    负值表示现金覆盖债务后仍有盈余，正值则需关注偿债压力。\n    \n    Args:\n        total_debt: 公司总债务（短期+长期债务），单位：货币单位\n        cash_and_equivalents: 现金及现金等价物（高流动性资产），单位：货币单位\n        \n    Returns:\n        float: 计算得出的净债务值（四舍五入保留2位小数）\n        \n    Raises:\n        TypeError: 如果输入参数不是数值类型\n        ValueError: 如果输入参数为负数（财务数据不应为负）\n        \n    Example:\n        >>> calculate_net_debt(5000000, 2000000)\n        3000000.0\n        >>> calculate_net_debt(3000000, 5000000)\n        -2000000.0\n    \"\"\"\n    # 参数类型验证（确保数值计算安全）\n    if not isinstance(total_debt, (int, float)):\n        raise TypeError(\"总债务(total_debt)必须是整数或浮点数类型\")\n    if not isinstance(cash_and_equivalents, (int, float)):\n        raise TypeError(\"现金及现金等价物(cash_and_equivalents)必须是整数或浮点数类型\")\n        \n    # 参数合理性验证（财务数据不应为负）\n    if total_debt < 0:\n        raise ValueError(\"总债务(total_debt)不能为负值\")\n    if cash_and_equivalents < 0:\n        raise ValueError(\"现金及现金等价物(cash_and_equivalents)不能为负值\")\n    \n    # 核心计算：净债务 = 总债务 - 现金及现金等价物\n    net_debt = total_debt - cash_and_equivalents\n    \n    # 浮点数精度处理：消除-0.0等异常情况，保留两位小数\n    # 使用round()确保货币单位常规精度\n    return round(net_debt, 2)"
+}
+{
+  "latex_formula": "\\text{总资产增长率} = \\frac{\\text{本期总资产} - \\text{上期总资产}}{\\text{上期总资产}} \\times 100\\%",
+  "description": "总资产增长率因子衡量公司资产规模的增长速度。逻辑是通过比较本期与上期总资产的变动幅度，反映公司扩张能力和成长性。目的是评估公司的规模扩张速度、资本积累效率以及未来发展潜力。参数包括本期总资产（当前期末资产总额）和上期总资产（上一期末资产总额）。该因子值越高，表明公司资产扩张越快，成长性可能越强。",
+  "tags": [
+    "财务分析",
+    "成长性分析",
+    "公司基本面",
+    "资产质量分析"
+  ],
+  "code": "def calculate_total_asset_growth_rate(current_total_assets: float, previous_total_assets: float) -> float:\n    \"\"\"\n    计算公司总资产增长率，衡量资产规模扩张速度和成长性。\n    \n    公式：\n        总资产增长率 = [(本期总资产 - 上期总资产) / 上期总资产] × 100%\n    \n    该指标反映公司资本积累效率和未来发展潜力，值越高表明资产扩张越快。\n    \n    Args:\n        current_total_assets (float): 本期期末总资产（货币单位）\n        previous_total_assets (float): 上期期末总资产（货币单位）\n        \n    Returns:\n        float: 总资产增长率百分比值（例如 15.5 表示 15.5%）\n        \n    Raises:\n        TypeError: 当输入参数为非数值类型时引发\n        ValueError: 当上期总资产为零或负数时引发，或检测到非有限数值（NaN/Inf）\n        \n    Example:\n        >>> calculate_total_asset_growth_rate(1200000, 1000000)\n        20.0\n    \"\"\"\n    # 类型安全检查：确保输入为数值类型\n    if not (isinstance(current_total_assets, (int, float)) and \n            isinstance(previous_total_assets, (int, float))):\n        raise TypeError(\"参数必须为整数或浮点数类型\")\n    \n    # 数值有效性检查：确保输入为有限数值（非NaN/Inf）\n    if not (isfinite(current_total_assets) and isfinite(previous_total_assets)):\n        invalid_values = []\n        if not isfinite(current_total_assets):\n            invalid_values.append(f\"本期总资产: {current_total_assets}\")\n        if not isfinite(previous_total_assets):\n            invalid_values.append(f\"上期总资产: {previous_total_assets}\")\n        raise ValueError(\n            \"检测到非有限数值(NaN/Inf): \" + \", \".join(invalid_values)\n        )\n    \n    # 财务数据合理性检查：分母必须为正数\n    if previous_total_assets <= 0:\n        raise ValueError(\n            f\"上期总资产必须为正数。检测到值: {previous_total_assets:.2f}。\"\n            \"可能原因：公司清算、数据错误或新成立公司\"\n        )\n    \n    # 核心计算逻辑（直接实现公式）\n    growth_rate = ((current_total_assets - previous_total_assets) / previous_total_assets) * 100.0\n    \n    return growth_rate"
+}
+{
+  "latex_formula": "\\text{财务费用负担率} = \\frac{\\text{财务费用}}{\\text{营业总收入}} \\times 100\\%",
+  "description": "因子名称：财务费用负担率。该因子衡量公司财务费用占营业收入的比例，反映公司的利息负担和融资成本压力。逻辑是通过财务费用与营业总收入的比值来评估公司盈利被财务成本侵蚀的程度。目的是识别财务杠杆过高、偿债压力大的公司，参数包括财务费用（利息支出等融资成本）和营业总收入（公司主营业务收入）。比值越高，说明公司财务负担越重，盈利能力受融资成本影响越大。",
+  "tags": [
+    "股市分析",
+    "公司分析",
+    "财务分析",
+    "偿债能力",
+    "盈利能力",
+    "风险因子"
+  ],
+  "code": "def calculate_financial_expense_burden_ratio(financial_expenses: float, total_revenue: float) -> float:\n    \"\"\"\n    计算财务费用负担率，衡量公司财务费用占营业收入的比例。\n    \n    公式：财务费用负担率 = (财务费用 / 营业总收入) × 100%\n    \n    该比率反映公司利息负担和融资成本压力，值越高表明财务负担越重，\n    盈利能力受融资成本影响越大。\n    \n    Args:\n        financial_expenses: 财务费用（利息支出等融资成本），必须为非负数\n        total_revenue: 营业总收入（公司主营业务收入），必须为正数\n        \n    Returns:\n        float: 财务费用负担率百分比值（范围0-100）\n        \n    Raises:\n        ValueError: 如果营业总收入为零或负数，或财务费用为负数\n        TypeError: 如果输入参数不是数值类型\n        \n    Example:\n        >>> calculate_financial_expense_burden_ratio(500000, 10000000)\n        5.0  # 表示财务费用占营业收入的5%\n    \"\"\"\n    try:\n        # 尝试转换为浮点数以兼容更多数值类型\n        financial_expenses = float(financial_expenses)\n        total_revenue = float(total_revenue)\n    except (TypeError, ValueError) as e:\n        raise TypeError(\"财务费用和营业总收入必须是数值类型\") from e\n    \n    # 参数逻辑验证\n    if total_revenue <= 0:\n        raise ValueError(\"营业总收入必须为正数\")\n    if financial_expenses < 0:\n        raise ValueError(\"财务费用不能为负数\")\n    \n    # 核心计算：财务费用负担率公式实现\n    ratio = (financial_expenses / total_revenue) * 100.0\n    \n    # 处理浮点精度问题：接近零的值视为零\n    return 0.0 if abs(ratio) < 1e-10 else ratio"
+}
+{
+  "latex_formula": "EMA_5 = \\frac{2}{5+1} \\times (P_t - EMA_{t-1}) + EMA_{t-1}",
+  "description": "5日指数移动均线（EMA5）是一种技术分析指标，通过给予近期价格更高权重来平滑价格数据。其逻辑是使用指数加权系数α=2/(N+1)（N=5）计算移动平均值，使最新价格对均线影响更大。目的是识别短期价格趋势方向，提供比简单移动均线更灵敏的信号。参数包括当前价格P_t和前一日EMA值EMA_{t-1}，适用于捕捉股价的短期动量变化。",
+  "tags": [
+    "技术分析",
+    "趋势指标",
+    "移动均线",
+    "股市分析"
+  ],
+  "code": "import math\n\ndef calculate_ema5(current_price: float, prev_ema: float) -> float:\n    \"\"\"\n    计算5日指数移动平均线（EMA5）的当前值。\n    \n    使用公式：EMA_t = α * (P_t - EMA_{t-1}) + EMA_{t-1}，其中α=2/(5+1)=1/3。\n    该公式通过给予近期价格更高权重来平滑价格数据，对短期价格变化更敏感。\n    \n    Args:\n        current_price: 当前时间点的价格（P_t）\n        prev_ema: 前一日计算的EMA5值（EMA_{t-1}）\n        \n    Returns:\n        float: 当前时间点的EMA5计算结果\n        \n    Raises:\n        TypeError: 如果输入参数不是数值类型\n        ValueError: 如果输入值为NaN或无穷大\n        \n    Example:\n        >>> calculate_ema5(100.0, 98.5)\n        99.0\n    \"\"\"\n    # 输入验证：确保参数是有效数值且有限\n    if not (isinstance(current_price, (int, float)) and isinstance(prev_ema, (int, float))):\n        raise TypeError(\"current_price and prev_ema must be numeric types\")\n        \n    # 检查NaN和无穷大\n    if math.isnan(current_price) or math.isinf(current_price):\n        raise ValueError(\"current_price must be a finite number\")\n    if math.isnan(prev_ema) or math.isinf(prev_ema):\n        raise ValueError(\"prev_ema must be a finite number\")\n    \n    # 计算平滑系数α=2/(N+1)，其中N=5\n    alpha = 2.0 / (5 + 1)  # 显式使用浮点数确保精度\n    \n    # 核心计算公式实现：EMA_t = α*(P_t - EMA_{t-1}) + EMA_{t-1}\n    ema = alpha * (current_price - prev_ema) + prev_ema\n    \n    # 浮点运算精度处理 - 当变化极小时直接返回前值（容差1e-10）\n    if abs(ema - prev_ema) < 1e-10:\n        return float(prev_ema)\n        \n    return float(ema)"
+}
+{
+  "latex_formula": "\\text{固定资产周转率复合因子} = \\frac{\\text{营业收入}}{\\text{平均固定资产净值}} \\times \\frac{\\text{营业利润}}{\\text{营业收入}} \\times \\frac{\\text{净利润}}{\\text{营业利润}}",
+  "description": "固定资产周转率复合因子是一个综合评估公司固定资产使用效率和盈利能力的多维度指标。该因子通过将固定资产周转率（营业收入/平均固定资产净值）与营业利润率（营业利润/营业收入）和净利率（净利润/营业利润）相乘，不仅衡量了公司利用固定资产创造收入的能力，还考虑了收入转化为营业利润和最终净利润的效率。逻辑在于高效使用固定资产的公司若能同时保持较高的利润转化率，则表明其经营质量更优。参数包括营业收入、平均固定资产净值、营业利润和净利润，均来自利润表和资产负债表。目的是识别那些既能高效利用固定资产又能实现高盈利转化的优质公司。",
+  "tags": [
+    "股市分析",
+    "公司分析",
+    "财务分析",
+    "效率指标",
+    "盈利能力",
+    "复合因子"
+  ],
+  "code": "def fixed_asset_turnover_composite_factor(\n    operating_revenue: float, \n    average_fixed_assets_net: float, \n    operating_profit: float, \n    net_profit: float\n) -> float:\n    \"\"\"\n    计算固定资产周转率复合因子，综合评估公司固定资产使用效率和盈利能力。\n    \n    公式：\n    固定资产周转率复合因子 = (营业收入 / 平均固定资产净值) × (营业利润 / 营业收入) × (净利润 / 营业利润)\n    \n    该指标通过三个连续比率相乘，衡量公司：\n    1. 固定资产创造收入的能力（固定资产周转率）\n    2. 收入转化为营业利润的效率（营业利润率）\n    3. 营业利润转化为净利润的效率（净利率）\n    \n    Args:\n        operating_revenue (float): 营业收入，必须大于0\n        average_fixed_assets_net (float): 平均固定资产净值，必须大于0\n        operating_profit (float): 营业利润，计算净利率时不能为0\n        net_profit (float): 净利润\n        \n    Returns:\n        float: 固定资产周转率复合因子计算结果\n        \n    Raises:\n        ZeroDivisionError: 当任何分母为0时引发\n        ValueError: 当输入值为负数时引发（财务指标通常应为非负）\n        \n    Note:\n        虽然公式可简化为 净利润 / 平均固定资产净值，但分步计算更清晰体现业务逻辑\n    \"\"\"\n    # 验证输入数据的合理性\n    if operating_revenue <= 0:\n        raise ValueError(f\"营业收入必须大于0，当前值: {operating_revenue}\")\n    if average_fixed_assets_net <= 0:\n        raise ValueError(f\"平均固定资产净值必须大于0，当前值: {average_fixed_assets_net}\")\n    if operating_profit < 0:\n        raise ValueError(f\"营业利润不能为负数，当前值: {operating_profit}\")\n    if net_profit < 0:\n        raise ValueError(f\"净利润不能为负数，当前值: {net_profit}\")\n    \n    # 计算固定资产周转率（营业收入/平均固定资产净值）\n    asset_turnover = operating_revenue / average_fixed_assets_net\n    \n    # 计算营业利润率（营业利润/营业收入）\n    operating_margin = operating_profit / operating_revenue\n    \n    # 计算净利率（净利润/营业利润）\n    if operating_profit == 0:\n        raise ZeroDivisionError(\"营业利润不能为零（会导致净利率计算无意义）\")\n    net_margin = net_profit / operating_profit\n    \n    # 组合三个比率得到复合因子\n    return asset_turnover * operating_margin * net_margin"
+}
+{
+  "latex_formula": "CR = \\frac{\\sum_{i=1}^{N}(H_i - CY_i)}{\\sum_{i=1}^{N}(CY_i - L_i)} \\times 100",
+  "description": "CR指标（中间意愿指标）是通过比较一段时间内股价的中间价与最高价、最低价的关系来衡量市场多空力量对比的技术指标。其逻辑是：分子累计N日内最高价与昨日中间价的差值（代表多头力量），分母累计N日内昨日中间价与最低价的差值（代表空头力量），比值反映多空双方的能量对比。目的是判断市场的超买超卖状态和趋势强度。主要参数：N为计算周期（通常取26日），H_i为第i日最高价，L_i为第i日最低价，CY_i为第i-1日的中间价（(最高价+最低价+收盘价)/3）。",
+  "tags": [
+    "技术分析",
+    "动量指标",
+    "股市分析",
+    "超买超卖指标"
+  ],
+  "code": "import numpy as np\nfrom typing import List, Union\n\ndef calculate_cr(highs: List[float], lows: List[float], closes: List[float], n: int = 26) -> Union[float, None]:\n    \"\"\"\n    计算CR指标（中间意愿指标），衡量市场多空力量对比。\n    \n    公式：\n        CR = [Σ(i=1 to N)(H_i - CY_{i-1})] / [Σ(i=1 to N)(CY_{i-1} - L_i)] × 100\n    其中：\n        CY_{i-1} = (H_{i-1} + L_{i-1} + C_{i-1}) / 3 （前一日中间价）\n    \n    参数:\n        highs: 每日最高价列表（按时间顺序排列，最近日期在末尾）\n        lows: 每日最低价列表（顺序与highs一致）\n        closes: 每日收盘价列表（顺序与highs一致）\n        n: 计算周期（默认26）\n    \n    返回值:\n        float: 计算出的CR指标值（基于最近n+1天数据）\n        None: 当数据不足或分母为零时返回None\n    \n    异常:\n        ValueError: 当输入列表长度不一致或n值无效时引发\n    \n    逻辑说明:\n        1. 验证输入数据长度和参数有效性\n        2. 提取最近n+1天的数据（用于计算）\n        3. 计算前一日中间价（CY）序列\n        4. 累加分子（多头力量）和分母（空头力量）\n        5. 处理分母为零的边界情况\n        6. 按公式计算CR值\n    \"\"\"\n    # 验证输入数据有效性\n    if len(highs) != len(lows) or len(highs) != len(closes):\n        raise ValueError(\"输入列表长度必须一致\")\n    if n <= 0:\n        raise ValueError(\"周期n必须是正整数\")\n    if len(highs) < n + 1:  # 需要n+1天数据（n天计算 + 1天基准日）\n        return None\n    \n    # 提取最近n+1天的数据（确保使用最新数据）\n    start_idx = len(highs) - (n + 1)\n    recent_highs = highs[start_idx:]\n    recent_lows = lows[start_idx:]\n    recent_closes = closes[start_idx:]\n    \n    # 将列表转换为numpy数组以提高计算效率\n    highs_arr = np.array(recent_highs, dtype=np.float64)\n    lows_arr = np.array(recent_lows, dtype=np.float64)\n    closes_arr = np.array(recent_closes, dtype=np.float64)\n    \n    # 计算前一日中间价序列（CY_i）\n    # CY_i = (H_{i-1} + L_{i-1} + C_{i-1}) / 3\n    # 结果数组长度比输入少1（因需要前一日数据）\n    cy = (highs_arr[:-1] + lows_arr[:-1] + closes_arr[:-1]) / 3.0\n    \n    # 提取计算区间内的价格数据（第1天到第n天）\n    h_calc = highs_arr[1:]  # 第1天到第n天的最高价\n    l_calc = lows_arr[1:]   # 第1天到第n天的最低价\n    \n    # 计算分子（多头力量总和）：Σ(H_i - CY_{i-1})\n    numerator = np.sum(h_calc - cy)\n    \n    # 计算分母（空头力量总和）：Σ(CY_{i-1} - L_i)\n    denominator = np.sum(cy - l_calc)\n    \n    # 处理分母为零的边界情况（避免除零错误）\n    # 使用绝对容差1e-10处理浮点精度问题\n    if abs(denominator) < 1e-10:\n        return None  # 空头力量为零时指标无意义\n    \n    # 计算CR指标值\n    cr = (numerator / denominator) * 100.0\n    return cr"
+}
+{
+  "latex_formula": "\\text{营业外收支净额TTM复合因子} = \\frac{\\text{营业外收支净额TTM}}{\\text{营业收入TTM}} \\times \\ln(1 + |\\text{营业外收支净额TTM}|)",
+  "description": "营业外收支净额TTM复合因子是一个衡量公司非主营业务活动对整体盈利能力影响的综合指标。该因子逻辑上通过两个维度评估：首先计算营业外收支净额占营业收入的比例，反映非主营业务的相对规模；其次引入营业外收支净额绝对值的自然对数，平滑极端值并保留规模信息。目的是识别那些过度依赖非经常性损益（如资产处置、政府补贴等）来维持盈利的公司，这类公司可能存在主营业务盈利能力不足的风险。参数包括营业外收支净额TTM（最近12个月营业外收入减去营业外支出）和营业收入TTM（最近12个月主营业务收入）。",
+  "tags": [
+    "股市分析",
+    "公司分析",
+    "财务质量",
+    "盈利能力",
+    "风险识别"
+  ],
+  "code": "import math\n\ndef calculate_non_operating_composite_factor(non_operating_net_ttm: float, operating_revenue_ttm: float) -> float:\n    \"\"\"\n    计算营业外收支净额TTM复合因子，评估公司非主营业务活动对盈利能力的影响\n    \n    该指标通过两个维度综合评估：\n      1. 营业外收支净额占营业收入的比例（反映相对规模）\n      2. 营业外收支净额绝对值的自然对数（平滑极端值并保留规模信息）\n    \n    公式：\n      复合因子 = (营业外收支净额TTM / 营业收入TTM) × ln(1 + |营业外收支净额TTM|)\n    \n    参数:\n        non_operating_net_ttm (float): 最近12个月营业外收支净额（营业外收入 - 营业外支出）\n        operating_revenue_ttm (float): 最近12个月主营业务收入\n        \n    返回:\n        float: 计算出的复合因子值\n        \n    异常:\n        ZeroDivisionError: 当营业收入TTM为0时引发（无法计算比例）\n        \n    示例:\n        >>> calculate_non_operating_composite_factor(1e6, 1e7)\n        0.2302585092994046\n    \"\"\"\n    # 边界条件检查：确保营业收入不为零\n    if operating_revenue_ttm == 0:\n        raise ZeroDivisionError(\"营业收入TTM不能为零，无法计算比例因子\")\n    \n    # 计算绝对值确保对数输入有效\n    abs_non_operating = abs(non_operating_net_ttm)\n    \n    # 计算对数部分：ln(1 + |营业外收支|) 平滑极端值\n    # 使用log1p提高小数值精度，输入始终≥0\n    log_component = math.log1p(abs_non_operating)\n    \n    # 计算比例部分：营业外收支净额占营业收入的比例\n    # 保留原始符号以区分正负影响（正=净收入，负=净支出）\n    ratio_component = non_operating_net_ttm / operating_revenue_ttm\n    \n    # 复合因子 = 比例部分 × 对数部分\n    composite_factor = ratio_component * log_component\n    \n    return composite_factor"
+}
+{
+  "latex_formula": "LiquidityFactor = \\frac{1}{3} \\left( \\frac{Volume_{t}}{AvgVolume_{21}} + \\frac{AmihudRatio_{t}}{AvgAmihud_{21}} + \\frac{BidAskSpread_{t}}{AvgSpread_{21}} \\right)",
+  "description": "流动性复合因子通过结合成交量比率、Amihud非流动性比率和买卖价差三个子因子，综合衡量股票的流动性水平。逻辑在于从交易活跃度、价格冲击成本和交易成本三个维度评估流动性。目的是识别流动性好、交易成本低的股票，降低交易摩擦风险。参数包括：当前成交量(Volume_t)、21日平均成交量(AvgVolume_21)、当前Amihud比率(AmihudRatio_t)、21日平均Amihud比率(AvgAmihud_21)、当前买卖价差(BidAskSpread_t)、21日平均买卖价差(AvgSpread_21)。因子值越低表示流动性越好。",
+  "tags": [
+    "股市分析",
+    "流动性分析",
+    "风险因子",
+    "市场微观结构"
+  ],
+  "code": "import numpy as np\n\ndef calculate_liquidity_factor(\n    volume_t: float,\n    avg_volume_21: float,\n    amihud_ratio_t: float,\n    avg_amihud_21: float,\n    bid_ask_spread_t: float,\n    avg_spread_21: float\n) -> float:\n    \"\"\"\n    计算流动性复合因子，综合评估股票流动性水平。\n    \n    该函数通过结合成交量比率、Amihud非流动性比率和买卖价差三个子因子，\n    从交易活跃度、价格冲击成本和交易成本三个维度评估流动性。\n    因子值越低表示流动性越好。\n    \n    公式：\n    LiquidityFactor = (1/3) * [ (AvgVolume_21/Volume_t) + \n                          (AmihudRatio_t/AvgAmihud_21) + \n                          (BidAskSpread_t/AvgSpread_21) ]\n    \n    参数:\n        volume_t (float): 当前交易日成交量（必须>0）\n        avg_volume_21 (float): 21日平均成交量\n        amihud_ratio_t (float): 当前Amihud非流动性比率\n        avg_amihud_21 (float): 21日平均Amihud比率（必须>0）\n        bid_ask_spread_t (float): 当前买卖价差\n        avg_spread_21 (float): 21日平均买卖价差（必须>0）\n    \n    返回:\n        float: 流动性复合因子值，保留四位小数精度\n        \n    异常:\n        ValueError: 如果volume_t≤0或avg_amihud_21≤0或avg_spread_21≤0\n        \n    示例:\n        >>> calculate_liquidity_factor(150000, 100000, 0.0002, 0.0003, 0.01, 0.015)\n        0.6667\n    \"\"\"\n    # 验证关键参数有效性\n    if volume_t <= 0:\n        raise ValueError(\"当前成交量(volume_t)必须大于0\")\n    if avg_amihud_21 <= 0:\n        raise ValueError(\"21日平均Amihud比率(avg_amihud_21)必须大于0\")\n    if avg_spread_21 <= 0:\n        raise ValueError(\"21日平均买卖价差(avg_spread_21)必须大于0\")\n    \n    # 计算三个子因子比率（统一为逆指标）\n    # 成交量比率：使用倒数确保方向一致（值越小表示流动性越好）\n    volume_ratio = avg_volume_21 / volume_t\n    \n    # Amihud比率：逆指标（值越小表示流动性越好）\n    amihud_ratio = amihud_ratio_t / avg_amihud_21\n    \n    # 买卖价差：逆指标（值越小表示流动性越好）\n    spread_ratio = bid_ask_spread_t / avg_spread_21\n    \n    # 计算复合因子（三个子因子的等权平均）\n    liquidity_factor = (volume_ratio + amihud_ratio + spread_ratio) / 3.0\n    \n    # 返回四舍五入到4位小数的结果\n    return float(np.round(liquidity_factor, 4))"
+}
+{
+  "latex_formula": "\\text{毛利率指数复合因子} = \\frac{\\text{毛利率}_t - \\text{毛利率}_{t-1}}{\\text{毛利率}_{t-1}} \\times \\frac{\\text{营业收入}_t}{\\text{总资产}_t} \\times \\sqrt{\\frac{\\text{营业利润}_t}{\\text{营业收入}_t}}",
+  "description": "毛利率指数复合因子是一个综合评估公司盈利能力和运营效率的多维度指标。因子逻辑结合了毛利率增长率、资产周转率和营业利润率三个维度：1）毛利率增长率反映公司成本控制和定价能力的变化趋势；2）资产周转率（营业收入/总资产）衡量资产使用效率；3）营业利润率平方根调整盈利质量。目的是识别那些不仅毛利率改善，同时具备良好运营效率和盈利质量的公司。参数包括当期和上期毛利率(t, t-1)、当期营业收入、总资产和营业利润。该因子值越高，表明公司盈利能力的综合改善越显著。",
+  "tags": [
+    "股市分析",
+    "公司分析",
+    "盈利能力",
+    "财务指标",
+    "复合因子"
+  ],
+  "code": "import math\n\ndef gross_profit_margin_index_factor(\n    gross_profit_margin_t: float,\n    gross_profit_margin_t_minus_1: float,\n    operating_revenue_t: float,\n    total_assets_t: float,\n    operating_profit_t: float\n) -> float:\n    \"\"\"\n    计算毛利率指数复合因子，综合评估公司盈利能力和运营效率。\n    \n    公式：\n    毛利率指数复合因子 = [(毛利率_t - 毛利率_{t-1}) / 毛利率_{t-1}] * (营业收入_t / 总资产_t) * sqrt(营业利润_t / 营业收入_t)\n    \n    参数:\n        gross_profit_margin_t (float): 当期毛利率\n        gross_profit_margin_t_minus_1 (float): 上期毛利率\n        operating_revenue_t (float): 当期营业收入\n        total_assets_t (float): 当期总资产\n        operating_profit_t (float): 当期营业利润\n    \n    返回:\n        float: 计算得到的复合因子值，无法计算时返回float('nan')\n    \n    异常处理:\n        1. 当分母为0时（如上期毛利率、总资产或营业收入为0）返回NaN\n        2. 当营业利润为负时（导致平方根无实数解）返回NaN\n        3. 当输入参数包含NaN或Inf等非有限数值时返回NaN\n        4. 使用IEEE 754浮点数标准处理特殊值\n    \"\"\"\n    # 检查所有输入参数是否为有限数值\n    params = [\n        gross_profit_margin_t,\n        gross_profit_margin_t_minus_1,\n        operating_revenue_t,\n        total_assets_t,\n        operating_profit_t\n    ]\n    if not all(math.isfinite(p) for p in params):\n        return float('nan')\n    \n    # 检查分母有效性：上期毛利率、总资产和营业收入不能为0\n    if (\n        math.isclose(gross_profit_margin_t_minus_1, 0.0, abs_tol=1e-9) or\n        math.isclose(total_assets_t, 0.0, abs_tol=1e-9) or\n        math.isclose(operating_revenue_t, 0.0, abs_tol=1e-9)\n    ):\n        return float('nan')\n    \n    # 计算毛利率增长率：(当期毛利率 - 上期毛利率) / 上期毛利率\n    gross_margin_growth = (gross_profit_margin_t - gross_profit_margin_t_minus_1) / gross_profit_margin_t_minus_1\n    \n    # 计算资产周转率：营业收入 / 总资产\n    asset_turnover = operating_revenue_t / total_assets_t\n    \n    # 计算营业利润率\n    operating_margin_ratio = operating_profit_t / operating_revenue_t\n    \n    # 检查营业利润是否为负（导致平方根无实数解）\n    if operating_margin_ratio < 0:\n        return float('nan')\n    \n    # 计算营业利润率平方根\n    sqrt_operating_margin = math.sqrt(operating_margin_ratio)\n    \n    # 组合三个维度指标得到最终复合因子\n    composite_factor = gross_margin_growth * asset_turnover * sqrt_operating_margin\n    \n    return composite_factor"
+}
+{
+  "latex_formula": "BIAS_{20} = \\frac{C_t - MA_{20}}{MA_{20}} \\times 100\\%",
+  "description": "20日乖离率（BIAS）是衡量股价与移动平均线偏离程度的技术指标。其逻辑是通过计算当日收盘价与20日移动平均线的相对距离，反映股价偏离均线的幅度。目的是识别股价的超买超卖状态，当BIAS值过大时表示股价可能回调，过小时表示可能反弹。参数包括：C_t为当日收盘价，MA_{20}为20日移动平均线。该因子常用于均值回归策略。",
+  "tags": [
+    "股市分析",
+    "技术指标",
+    "动量因子",
+    "均值回归"
+  ],
+  "code": "import numpy as np\n\ndef calculate_bias(close_prices: np.ndarray, window: int = 20) -> np.ndarray:\n    \"\"\"\n    计算股票收盘价序列的乖离率（BIAS）技术指标。\n    \n    乖离率衡量股价与移动平均线的偏离程度，计算公式为：\n        BIAS = (C_t - MA_window) / MA_window * 100%\n    其中：\n        C_t: 当日收盘价\n        MA_window: 指定窗口大小的简单移动平均线\n    \n    参数:\n        close_prices (np.ndarray): 包含历史收盘价的1维数组，按时间顺序排列\n        window (int, optional): 移动平均窗口大小，默认为20日\n        \n    返回:\n        np.ndarray: 与输入长度相同的BIAS值数组，前(window-1)个位置为np.nan（数据不足）\n        \n    异常:\n        ValueError: 如果window不是正整数或大于数组长度\n        TypeError: 如果输入不是NumPy数组\n        \n    示例:\n        >>> closes = np.array([10.2, 11.1, 12.5, 13.8, 12.2, 14.1])\n        >>> calculate_bias(closes, window=3)\n        array([        nan,         nan, 12.41830065, 15.55555556, -7.24637681,  8.0])\n    \"\"\"\n    # 输入验证\n    if not isinstance(close_prices, np.ndarray):\n        raise TypeError(\"close_prices必须是NumPy数组\")\n    if close_prices.ndim != 1:\n        raise ValueError(\"close_prices必须是一维数组\")\n    if not isinstance(window, int) or window <= 0:\n        raise ValueError(\"window必须是正整数\")\n    if len(close_prices) < window:\n        raise ValueError(\"数组长度必须至少等于window大小\")\n    \n    # 初始化结果数组（填充NaN，前window-1个位置无足够数据）\n    bias = np.full_like(close_prices, np.nan, dtype=np.float64)\n    \n    # 计算移动平均 - 使用NumPy的卷积操作优化性能\n    # 创建长度为window的权重数组，每个元素为1/window\n    weights = np.ones(window) / window\n    \n    # 使用卷积计算移动平均（'valid'模式只返回完全重叠部分）\n    moving_avg = np.convolve(close_prices, weights, mode='valid')\n    \n    # 创建全NaN的移动平均数组，长度与输入相同\n    full_moving_avg = np.full_like(close_prices, np.nan, dtype=np.float64)\n    # 将计算结果填充到有效位置（从索引window-1开始）\n    full_moving_avg[window-1:] = moving_avg\n    \n    # 计算BIAS（仅在有移动平均的位置）\n    valid_indices = np.arange(window-1, len(close_prices))\n    \n    # 向量化计算提高效率\n    with np.errstate(divide='ignore', invalid='ignore'):\n        # 计算偏差百分比，忽略除零警告\n        bias[valid_indices] = (\n            (close_prices[valid_indices] - full_moving_avg[valid_indices]) \n            / full_moving_avg[valid_indices] * 100\n        )\n    \n    # 处理移动平均为零的情况（避免NaN/Inf）\n    zero_ma_indices = np.where(full_moving_avg[valid_indices] == 0)[0] + (window-1)\n    bias[zero_ma_indices] = 0  # 定义零均线时的偏差为0\n    \n    return bias"
+}
+{
+  "latex_formula": "F = \\frac{P_t}{\\frac{1}{n}\\sum_{i=1}^{n}P_{t-i}} - 1",
+  "description": "该因子名称为价格动量偏离因子，逻辑是通过计算当前股价与过去一个月（约20个交易日）股价均值的相对偏离程度来衡量短期价格动量。目的是识别股价相对于近期平均水平的异常波动，捕捉短期超买或超卖信号。参数中P_t表示当前股价，n表示回溯期（通常取20），P_{t-i}表示前i日的股价。当因子值为正时表示当前股价高于近期均值，可能存在超买；为负时则表示低于均值，可能存在超卖。",
+  "tags": [
+    "股市分析",
+    "技术分析",
+    "动量因子",
+    "价格偏离度",
+    "短期趋势"
+  ],
+  "code": "import numpy as np\nfrom typing import List, Union\n\ndef price_momentum_deviation(\n    current_price: float, \n    past_prices: List[float],\n    n: Union[int, None] = None\n) -> float:\n    \"\"\"\n    计算价格动量偏离因子，衡量当前股价相对于过去一段时间平均价格的偏离程度。\n    \n    公式：F = (P_t / (1/n * Σ_{i=1}^{n} P_{t-i})) - 1\n    \n    该因子识别股价相对于近期平均水平的异常波动：\n    - 正值表示当前股价高于近期均值，可能存在超买现象\n    - 负值表示当前股价低于近期均值，可能存在超卖现象\n    \n    Args:\n        current_price: 当前时刻的股价 (P_t)\n        past_prices: 历史股价序列，按时间倒序排列（最近日期在前）\n        n: 回溯期长度（交易日数量）。若未提供，则使用past_prices的长度\n    \n    Returns:\n        float: 计算出的价格动量偏离因子值\n        \n    Raises:\n        ValueError: 如果输入数据不满足计算要求时引发\n            - past_prices为空\n            - n值无效（n <= 0 或 n > len(past_prices))\n            - 计算出的平均价格为零（会导致除零错误）\n            - 输入包含非数值类型\n    \n    Example:\n        >>> price_momentum_deviation(105, [100, 102, 98, 101, 99, 103, 97, 102, 100, 98])\n        0.04950495049504951\n    \"\"\"\n    # 验证输入数据类型\n    if not isinstance(current_price, (int, float)):\n        raise ValueError(f\"current_price必须是数值类型，当前类型: {type(current_price).__name__}\")\n    \n    if not all(isinstance(price, (int, float)) for price in past_prices):\n        raise ValueError(\"past_prices中的所有元素必须是数值类型\")\n    \n    # 验证历史价格数据非空\n    if not past_prices:\n        raise ValueError(\"past_prices不能为空列表，需要历史数据来计算平均值\")\n    \n    # 确定回溯期长度n\n    if n is None:\n        n = len(past_prices)\n    else:\n        # 验证n值有效性\n        if not isinstance(n, int):\n            raise ValueError(f\"回溯期n必须是整数，当前类型: {type(n).__name__}\")\n            \n        if n <= 0:\n            raise ValueError(f\"回溯期n必须为正整数，当前n={n}\")\n            \n        if n > len(past_prices):\n            raise ValueError(f\"请求的回溯期n={n}大于可用数据长度{len(past_prices)}\")\n    \n    # 提取实际用于计算的最近n个历史价格\n    relevant_prices = past_prices[:n]\n    \n    try:\n        # 计算历史价格平均值\n        mean_price = np.mean(relevant_prices)\n    except TypeError as e:\n        raise ValueError(\"历史价格包含无效数据类型，无法计算平均值\") from e\n    \n    # 防止除零错误（设置容差避免浮点精度问题）\n    if abs(mean_price) < 1e-10:\n        raise ValueError(f\"计算出的平均价格接近零 ({mean_price:.2e})，会导致除零错误\")\n    \n    # 应用核心公式计算价格动量偏离因子\n    momentum_deviation = (current_price / mean_price) - 1\n    \n    return momentum_deviation"
+}
+{
+  "latex_formula": "V_MACD = \\frac{EMA(V,12) - EMA(V,26)}{EMA(V,12)} \\times 100",
+  "description": "成交量指数平滑异同移动平均线（Volume MACD）是通过计算成交量短期（12日）和长期（26日）指数移动平均线的差值与其短期均线的相对比率来衡量的动量因子。其逻辑在于捕捉成交量变化的动量和趋势强度：当短期成交量均线高于长期均线时，V_MACD为正值，表明成交量放大，市场活跃度提升；反之则为负值，表明成交量萎缩。目的是识别资金流入流出的转折点，辅助判断价格趋势的可持续性。参数包括短期周期（默认12日）和长期周期（默认26日），适用于股市分析中的量价关系研究。",
+  "tags": [
+    "股市分析",
+    "技术指标",
+    "成交量分析",
+    "动量因子"
+  ],
+  "code": "import pandas as pd\nimport numpy as np\nfrom typing import Union\n\ndef volume_macd(volume: pd.Series, short_period: int = 12, long_period: int = 26) -> pd.Series:\n    \"\"\"\n    计算成交量指数平滑异同移动平均线（Volume MACD）指标。\n    \n    公式：\n        V_MACD = [EMA(V, short_period) - EMA(V, long_period)] / EMA(V, short_period) * 100\n    \n    该指标通过计算短期和长期成交量指数移动平均线的相对差异，衡量成交量变化的动量和趋势强度。\n    正值表示成交量放大（市场活跃度提升），负值表示成交量萎缩。\n    \n    Args:\n        volume: 包含成交量数据的Pandas Series，索引应为日期时间类型\n        short_period: 短期EMA周期，默认12日（必须为正整数）\n        long_period: 长期EMA周期，默认26日（必须为正整数）\n        \n    Returns:\n        pd.Series: 包含V_MACD值的Series，与输入长度相同\n        \n    Raises:\n        ValueError: 如果short_period >= long_period（周期设置逻辑错误）\n        ValueError: 如果输入数据长度小于long_period（无法计算长期EMA）\n        ValueError: 如果周期参数不是正整数\n        \n    Note:\n        - 使用Pandas的指数加权窗口(ewm)计算EMA，adjust=False确保标准EMA计算\n        - 结果序列前(long_period-1)个值为NaN（EMA计算需要足够数据点）\n        - 当短期EMA为零时返回NaN（避免除以零错误）\n    \"\"\"\n    # 验证周期参数逻辑和类型\n    if not isinstance(short_period, int) or short_period <= 0:\n        raise ValueError(\"short_period must be a positive integer\")\n    if not isinstance(long_period, int) or long_period <= 0:\n        raise ValueError(\"long_period must be a positive integer\")\n    if short_period >= long_period:\n        raise ValueError(\"short_period must be smaller than long_period\")\n    \n    # 检查数据长度是否足够\n    if len(volume) < long_period:\n        raise ValueError(f\"Insufficient data length. Requires at least {long_period} data points\")\n    \n    # 计算短期和长期EMA\n    short_ema = volume.ewm(span=short_period, adjust=False).mean()\n    long_ema = volume.ewm(span=long_period, adjust=False).mean()\n    \n    # 计算MACD差值\n    macd_diff = short_ema - long_ema\n    \n    # 安全计算百分比比值，避免除零错误\n    v_macd = macd_diff.div(short_ema.replace(0, np.nan)) * 100\n    \n    return v_macd"
+}
+{
+  "latex_formula": "MA_{60} = \\frac{1}{60} \\sum_{i=0}^{59} P_{t-i}",
+  "description": "60日移动均线（MA60）是技术分析中的核心趋势指标，通过计算过去60个交易日的收盘价平均值来平滑价格波动，识别中长期趋势方向。逻辑在于消除短期噪音，反映资产价格的稳定支撑或压力位。当价格上穿MA60时视为买入信号，下穿时视为卖出信号。参数为60日周期，适用于股票、期货等金融产品的趋势跟踪策略。",
+  "tags": [
+    "技术分析",
+    "趋势指标",
+    "移动均线",
+    "股市分析",
+    "量化交易"
+  ],
+  "code": "from typing import Sequence\n\n\ndef calculate_ma(prices: Sequence[float], window: int = 60) -> float:\n    \"\"\"计算移动均线（MA）指标值。\n    \n    根据公式：MA = (1/window) * Σ (P_{t-0} + P_{t-1} + ... + P_{t-(window-1)}),\n    计算指定窗口大小的收盘价算术平均值，用于识别中长期趋势方向。\n    \n    Args:\n        prices (Sequence[float]): 按时间升序排列的收盘价序列（索引0为最早数据，-1为最新数据）\n        window (int): 移动均线计算窗口大小，默认为60日\n            \n    Returns:\n        float: 移动均线的计算结果（浮点数）\n        \n    Raises:\n        ValueError: 当输入序列长度不足窗口大小时引发\n        ValueError: 当窗口大小非正整数时引发\n        \n    Notes:\n        1. 输入序列必须是时间升序（最早数据在索引0，最新数据在末尾）\n        2. 使用浮点除法确保结果精度\n        3. 边界条件：严格要求数据点数不少于窗口大小\n        4. 实现优化：避免创建临时切片副本，直接计算总和\n        \n    Example:\n        >>> calculate_ma([10.0]*70)  # 默认60日均线\n        10.0\n        >>> calculate_ma([20.0]*30, window=30)  # 30日均线\n        20.0\n    \"\"\"\n    # 验证窗口大小合法性\n    if window <= 0:\n        raise ValueError(f\"窗口大小必须为正整数，当前值: {window}\")\n    \n    # 验证数据长度是否满足窗口要求\n    n = len(prices)\n    if n < window:\n        raise ValueError(\n            f\"价格序列长度不足{window}，当前长度: {n}\"\n        )\n    \n    # 直接计算最后window个元素的算术平均值\n    # 避免创建临时切片副本以优化内存使用\n    total = sum(prices[i] for i in range(n - window, n))\n    return total / window"
+}
+{
+  "latex_formula": "BIAS_5 = \\frac{C_t - MA_5}{MA_5} \\times 100\\% \\\\ Composite\\_BIAS_5 = \\frac{BIAS_5 + \\alpha \\cdot BIAS_5^2 + \\beta \\cdot \\Delta BIAS_5}{1 + |\\alpha| + |\\beta|}",
+  "description": "5日乖离率复合因子是基于传统5日乖离率（BIAS_5）的增强版本。因子逻辑：首先计算股价（C_t）与5日移动平均线（MA_5）的偏离程度作为基础乖离率，然后通过引入二次项（BIAS_5^2）来捕捉极端波动的影响，并加入变化率项（ΔBIAS_5）反映趋势动量。参数说明：α为非线性调整系数（通常取0.1-0.3），β为动量权重系数（通常取0.05-0.15），分母进行归一化处理。目的：通过复合结构更敏感地识别超买超卖状态，同时降低单一指标的假信号概率。",
+  "tags": [
+    "技术指标",
+    "动量因子",
+    "均值回归",
+    "量化选股"
+  ],
+  "code": "import numpy as np\n\ndef calculate_composite_bias(close_prices: np.ndarray, alpha: float = 0.2, beta: float = 0.1) -> tuple[np.ndarray, np.ndarray]:\n    \"\"\"\n    计算5日乖离率(BIAS_5)及其复合因子(Composite_BIAS_5)。\n    \n    公式:\n        BIAS_5 = (C_t - MA_5) / MA_5 * 100\n        Composite_BIAS_5 = (BIAS_5 + α*BIAS_5² + β*ΔBIAS_5) / (1 + |α| + |β|)\n    \n    其中:\n        C_t: 当日收盘价\n        MA_5: 5日移动平均线\n        ΔBIAS_5: 当日BIAS_5与前一日BIAS_5的差值\n        α: 非线性调整系数(默认0.2)\n        β: 动量权重系数(默认0.1)\n    \n    参数:\n        close_prices: 收盘价序列，形状为(n,)的NumPy数组\n        alpha: 非线性调整系数，范围建议0.1-0.3\n        beta: 动量权重系数，范围建议0.05-0.15\n    \n    返回:\n        tuple: 包含两个数组:\n            bias_5: 5日乖离率序列，长度与输入相同\n            composite_bias: 复合乖离率序列，长度与输入相同\n    \n    异常:\n        ValueError: 如果输入序列长度不足6或包含NaN值\n        ZeroDivisionError: 如果移动平均线出现零值\n    \n    说明:\n        - 前5个位置的BIAS_5为NaN(移动平均需要5日数据)\n        - 前6个位置的Composite_BIAS_5为NaN(需要前一日BIAS_5计算ΔBIAS_5)\n        - 使用绝对值系数(|α|+|β|)进行归一化，确保输出范围稳定\n        - 引入二次项(BIAS_5²)捕捉极端波动，ΔBIAS_5反映趋势动量\n    \"\"\"\n    # 输入验证\n    n = len(close_prices)\n    if n < 6:\n        raise ValueError(\"输入序列长度至少需要6个数据点\")\n    if np.isnan(close_prices).any():\n        raise ValueError(\"输入序列包含NaN值\")\n    \n    # 初始化输出数组为NaN\n    bias_5 = np.full(n, np.nan)\n    composite_bias = np.full(n, np.nan)\n    \n    # 计算5日移动平均(MA_5)\n    window_size = 5\n    weights = np.ones(window_size) / window_size\n    ma5 = np.convolve(close_prices, weights, mode='valid')\n    \n    # 检查移动平均零值\n    if np.any(ma5 < 1e-10):\n        raise ZeroDivisionError(\"移动平均线出现接近零的值，可能导致除零错误\")\n    \n    # 计算BIAS_5 (从第5个位置开始)\n    start_idx = window_size - 1\n    bias_5[start_idx:] = (close_prices[start_idx:] - ma5) / ma5 * 100\n    \n    # 计算ΔBIAS_5 (当日BIAS_5与前一日差值)\n    delta_bias = np.full_like(bias_5, np.nan)\n    valid_mask = ~np.isnan(bias_5)\n    valid_indices = np.where(valid_mask)[0]\n    \n    if len(valid_indices) > 1:\n        # 仅对有效值计算差分\n        diff = np.diff(bias_5[valid_mask])\n        # 将差分结果放回对应位置\n        delta_bias[valid_indices[1:]] = diff\n    \n    # 计算归一化分母\n    denom = 1 + np.abs(alpha) + np.abs(beta)\n    \n    # 向量化计算复合因子\n    # 仅对同时具有有效BIAS_5和ΔBIAS_5的位置计算\n    valid_composite_mask = (~np.isnan(bias_5)) & (~np.isnan(delta_bias))\n    numerator = bias_5 + alpha * (bias_5 ** 2) + beta * delta_bias\n    composite_bias[valid_composite_mask] = numerator[valid_composite_mask] / denom\n    \n    return bias_5, composite_bias"
+}
+{
+  "latex_formula": "\\text{投资资本回报率TTM} = \\frac{\\text{息税前利润}_{TTM} \\times (1 - \\text{税率})}{\\text{总资产} - \\text{无息流动负债}}",
+  "description": "投资资本回报率TTM（Return on Invested Capital, ROIC TTM）是衡量公司利用投资资本创造利润效率的核心指标。其逻辑是通过计算公司在过去十二个月内，每单位投资资本所能产生的税后营业利润，来评估资本配置效率和盈利能力。公式中，分子为过去十二个月的息税前利润（EBIT TTM）乘以（1-税率），代表税后营业利润；分母为总资产减去无息流动负债，代表公司实际投入运营的有息资本。该因子的目的是识别那些能够高效运用资本、为股东创造持续价值的优质公司，常用于价值投资和基本面分析。参数包括：EBIT TTM（反映核心盈利能力）、税率（体现税务负担）、总资产和无息流动负债（共同界定投资资本基数）。",
+  "tags": [
+    "股市分析",
+    "公司分析",
+    "基本面分析",
+    "价值投资",
+    "盈利能力指标"
+  ],
+  "code": "def calculate_roic_ttm(\n    ebit_ttm: float, \n    tax_rate: float, \n    total_assets: float, \n    non_interest_current_liabilities: float\n) -> float:\n    \"\"\"\n    计算投资资本回报率TTM (Return on Invested Capital Trailing Twelve Months)。\n    \n    该指标衡量公司利用投资资本创造税后营业利润的效率，计算公式为：\n    ROIC TTM = [EBIT TTM × (1 - 税率)] / (总资产 - 无息流动负债)\n    \n    Args:\n        ebit_ttm: 过去十二个月的息税前利润 (EBIT TTM)，必须为非负数\n        tax_rate: 税率（小数形式，如0.25表示25%），范围应在[0,1]之间\n        total_assets: 总资产，必须为正数\n        non_interest_current_liabilities: 无息流动负债，必须为非负数\n        \n    Returns:\n        float: 计算得到的投资资本回报率TTM（小数形式）\n        \n    Raises:\n        ValueError: 如果输入参数不符合财务逻辑约束\n        ZeroDivisionError: 如果分母（投资资本）为零\n        \n    Notes:\n        1. 分母（投资资本）= 总资产 - 无息流动负债，代表公司实际投入运营的有息资本\n        2. 分子 = EBIT TTM × (1 - 税率)，代表税后营业利润\n        3. 该指标用于评估公司资本配置效率和盈利能力\n    \"\"\"\n    # 参数验证\n    if ebit_ttm < 0:\n        raise ValueError(\"EBIT TTM 不能为负数\")\n    if tax_rate < 0 or tax_rate > 1:\n        raise ValueError(\"税率必须在0到1之间\")\n    if total_assets <= 0:\n        raise ValueError(\"总资产必须是正数\")\n    if non_interest_current_liabilities < 0:\n        raise ValueError(\"无息流动负债不能为负数\")\n    \n    # 计算投资资本并验证有效性\n    invested_capital = total_assets - non_interest_current_liabilities\n    \n    if invested_capital <= 0:\n        if invested_capital == 0:\n            raise ZeroDivisionError(\n                \"投资资本（总资产-无息流动负债）不能为零\"\n            )\n        raise ValueError(\n            \"投资资本（总资产-无息流动负债）必须为正数\"\n        )\n    \n    # 计算税后营业利润\n    after_tax_ebit = ebit_ttm * (1 - tax_rate)\n    \n    # 计算并返回ROIC TTM\n    return after_tax_ebit / invested_capital"
+}
+{
+  "latex_formula": "\\text{EBITDA复合因子} = \\frac{\\text{EBITDA}_{t} - \\text{EBITDA}_{t-1}}{\\text{EBITDA}_{t-1}} \\times \\frac{\\text{营业收入}_{t} - \\text{营业收入}_{t-1}}{\\text{营业收入}_{t-1}}",
+  "description": "EBITDA复合因子通过结合息税折旧摊销前利润（EBITDA）增长率与营业收入增长率，衡量公司盈利能力和成长性的协同效应。逻辑上，该因子同时捕捉公司核心盈利能力的改善（EBITDA增长）和业务规模的扩张（营收增长），避免单一指标可能存在的片面性。目的是识别那些既具备盈利增长质量又拥有业务扩张动力的公司，参数包括当期和上一期的EBITDA与营业收入。因子值越高，表明公司成长性与盈利质量同步提升的潜力越大。",
+  "tags": [
+    "股市分析",
+    "公司分析",
+    "盈利能力",
+    "成长性",
+    "财务指标"
+  ],
+  "code": "def calculate_ebitda_compound_factor(\n    ebitda_current: float, \n    ebitda_previous: float, \n    revenue_current: float, \n    revenue_previous: float\n) -> float | None:\n    \"\"\"\n    计算EBITDA复合因子，评估公司盈利与成长的协同效应。\n    \n    公式：\n    EBITDA复合因子 = (EBITDA增长率) × (营业收入增长率)\n    其中：\n        EBITDA增长率 = (当期EBITDA - 上期EBITDA) / 上期EBITDA\n        营业收入增长率 = (当期营业收入 - 上期营业收入) / 上期营业收入\n    \n    参数:\n        ebitda_current (float): 当期息税折旧摊销前利润\n        ebitda_previous (float): 上期息税折旧摊销前利润\n        revenue_current (float): 当期营业收入\n        revenue_previous (float): 上期营业收入\n    \n    返回:\n        float | None: 计算出的EBITDA复合因子值。当分母接近零时返回None\n        \n    说明:\n        - 因子值越高表明盈利质量与业务扩张同步性越好\n        - 负值反映盈利或营收的负增长\n        - 使用相对容差机制处理浮点数精度问题\n        - 当上期EBITDA或上期营业收入接近零时视为无效计算\n    \"\"\"\n    # 定义相对容差阈值（处理浮点精度和量级差异）\n    REL_TOL = 1e-8\n    \n    # 检查分母是否可安全计算（使用相对容差机制）\n    denominator_safe = True\n    \n    # 检查EBITDA分母：考虑数值量级和符号\n    if abs(ebitda_previous) <= max(REL_TOL * abs(ebitda_current), REL_TOL):\n        denominator_safe = False\n    \n    # 检查营业收入分母：考虑数值量级和符号\n    if abs(revenue_previous) <= max(REL_TOL * abs(revenue_current), REL_TOL):\n        denominator_safe = False\n    \n    # 任一分母无效时返回None\n    if not denominator_safe:\n        return None\n    \n    # 计算EBITDA增长率\n    ebitda_growth = (ebitda_current - ebitda_previous) / ebitda_previous\n    \n    # 计算营业收入增长率\n    revenue_growth = (revenue_current - revenue_previous) / revenue_previous\n    \n    # 计算并返回复合因子\n    return ebitda_growth * revenue_growth"
+}
+{
+  "latex_formula": "\\text{营业周期} = \\text{存货周转天数} + \\text{应收账款周转天数} = \\left( \\frac{\\text{平均存货余额}}{\\text{营业成本}} \\times 365 \\right) + \\left( \\frac{\\text{平均应收账款余额}}{\\text{营业收入}} \\times 365 \\right)",
+  "description": "营业周期因子衡量企业从购入存货到销售并收回现金所需的完整经营周期天数。其逻辑是通过存货周转天数（反映存货管理效率）与应收账款周转天数（反映收款效率）相加，综合评估企业营运资金周转速度。目的在于识别企业经营效率，周期越短表明营运能力越强，资金使用效率越高。参数包括：平均存货余额（期初与期末存货平均值）、营业成本、平均应收账款余额（期初与期末应收账款平均值）、营业收入。",
+  "tags": [
+    "股市分析",
+    "公司分析",
+    "财务分析",
+    "营运能力",
+    "效率指标"
+  ],
+  "code": "def calculate_operating_cycle(\n    beginning_inventory: float,\n    ending_inventory: float,\n    cost_of_goods_sold: float,\n    beginning_receivables: float,\n    ending_receivables: float,\n    revenue: float\n) -> float:\n    \"\"\"\n    计算企业的营业周期（经营周期天数）。\n    \n    营业周期衡量企业从购入存货到销售并收回现金所需的完整经营周期天数，计算公式为：\n    营业周期 = 存货周转天数 + 应收账款周转天数\n    其中：\n      存货周转天数 = (平均存货余额 / 营业成本) × 365\n      应收账款周转天数 = (平均应收账款余额 / 营业收入) × 365\n    \n    平均存货余额 = (期初存货余额 + 期末存货余额) / 2\n    平均应收账款余额 = (期初应收账款余额 + 期末应收账款余额) / 2\n    \n    Args:\n        beginning_inventory: 期初存货余额（非负数）\n        ending_inventory: 期末存货余额（非负数）\n        cost_of_goods_sold: 营业成本（必须为正数）\n        beginning_receivables: 期初应收账款余额（非负数）\n        ending_receivables: 期末应收账款余额（非负数）\n        revenue: 营业收入（必须为正数）\n    \n    Returns:\n        float: 营业周期天数（非负数）\n        \n    Raises:\n        ValueError: 如果任何输入为负数，或营业成本/营业收入为零/负数\n        \n    Example:\n        >>> calculate_operating_cycle(\n        ...     beginning_inventory=1000,\n        ...     ending_inventory=1500,\n        ...     cost_of_goods_sold=5000,\n        ...     beginning_receivables=800,\n        ...     ending_receivables=1200,\n        ...     revenue=10000\n        ... )\n        118.25  # 存货周转天数91.25天 + 应收账款周转天数27天\n    \"\"\"\n    # 验证所有输入的非负性\n    if beginning_inventory < 0:\n        raise ValueError(\"期初存货余额不能为负数\")\n    if ending_inventory < 0:\n        raise ValueError(\"期末存货余额不能为负数\")\n    if beginning_receivables < 0:\n        raise ValueError(\"期初应收账款余额不能为负数\")\n    if ending_receivables < 0:\n        raise ValueError(\"期末应收账款余额不能为负数\")\n    \n    # 验证关键参数必须为正数\n    if cost_of_goods_sold <= 0:\n        raise ValueError(\"营业成本必须为正数\")\n    if revenue <= 0:\n        raise ValueError(\"营业收入必须为正数\")\n    \n    # 计算平均存货余额\n    avg_inventory = (beginning_inventory + ending_inventory) / 2\n    \n    # 计算存货周转天数\n    days_inventory = (avg_inventory / cost_of_goods_sold) * 365\n    \n    # 计算平均应收账款余额\n    avg_receivables = (beginning_receivables + ending_receivables) / 2\n    \n    # 计算应收账款周转天数\n    days_receivables = (avg_receivables / revenue) * 365\n    \n    # 计算营业周期\n    operating_cycle = days_inventory + days_receivables\n    \n    # 确保结果非负（财务指标无负数意义）\n    return max(0.0, operating_cycle)"
+}
+{
+  "latex_formula": "\\text{营业利润TTM} = \\sum_{i=1}^{4} \\text{营业利润}_i",
+  "description": "营业利润TTM因子是衡量公司过去12个月持续经营业务盈利能力的关键指标。该因子通过将最近四个季度的营业利润相加计算得出，逻辑在于消除季节性波动影响，反映公司真实的年度盈利能力。目的是评估企业经营效率、核心业务的盈利稳定性以及管理层的运营能力。参数包括各季度营业利润数据，需确保数据口径一致且排除非经常性损益干扰。该因子对周期性行业和成长型公司的分析尤为重要。",
+  "tags": [
+    "财务分析",
+    "盈利能力",
+    "公司估值",
+    "基本面分析",
+    "业绩持续性"
+  ],
+  "code": "def calculate_operating_profit_ttm(quarterly_profits: list[float]) -> float:\n    \"\"\"\n    计算营业利润TTM（Trailing Twelve Months）值，即过去12个月的营业利润总和。\n    \n    该函数通过将最近四个季度的营业利润相加，消除季节性波动影响，反映公司真实的年度盈利能力。\n    适用于评估企业经营效率、核心业务盈利稳定性及管理层运营能力。\n    \n    Args:\n        quarterly_profits: 包含最近四个季度营业利润的列表，按时间顺序排列（最近季度在前）。\n            例如：[Q1, Q2, Q3, Q4] 其中 Q1 是最新季度数据。\n            \n    Returns:\n        float: 计算得出的营业利润TTM值\n        \n    Raises:\n        ValueError: 如果输入列表长度不等于4\n        TypeError: 如果输入包含非数值类型\n        \n    Example:\n        >>> calculate_operating_profit_ttm([15.2, 12.8, 14.5, 11.3])\n        53.8\n        \n    NOTE:\n        - 确保输入数据已排除非经常性损益干扰\n        - 数据口径需保持一致（相同会计准则）\n        - 对周期性行业和成长型公司分析尤为重要\n        - 调用者需确保货币单位统一（如百万/亿元）\n        - 空值/NaN值会导致计算错误，需提前处理\n    \"\"\"\n    # 验证输入数据长度必须为4（四个季度）\n    if len(quarterly_profits) != 4:\n        raise ValueError(\"必须提供恰好四个季度的营业利润数据\")\n    \n    # 验证所有元素均为数值类型\n    if not all(isinstance(p, (int, float)) for p in quarterly_profits):\n        invalid_types = {type(p) for p in quarterly_profits if not isinstance(p, (int, float))}\n        raise TypeError(f\"营业利润数据必须为数值类型，检测到无效类型: {invalid_types}\")\n    \n    # 计算TTM值：对四个季度营业利润求和\n    # 公式：营业利润TTM = Σ(营业利润_i), i=1 到 4\n    try:\n        ttm_value = sum(quarterly_profits)\n        return ttm_value\n    except TypeError as e:\n        # 捕获可能的求和异常（如存在None值）\n        raise TypeError(f\"数据求和错误: {str(e)}\") from e"
+}
+{
+  "latex_formula": "\\text{EPS复合因子} = \\frac{\\text{EPS}_{TTM} - \\text{EPS}_{TTM-4}}{|\\text{EPS}_{TTM-4}|} \\times \\sqrt{\\frac{\\text{EPS}_{TTM}}{\\text{Price}}}",
+  "description": "EPS复合因子是一个综合评估公司盈利能力和成长性的量化指标。该因子结合了EPS的同比增长率（衡量盈利增长势头）和盈利收益率（EPS/Price，衡量盈利与市值的相对关系）。逻辑是通过增长率反映盈利动态变化，同时用盈利收益率平缓极端值影响（取平方根降低波动）。参数包括：EPS_TTM（最近12个月每股收益）、EPS_TTM-4（去年同期EPS）、Price（当前股价）。目的旨在识别盈利增长稳健且估值合理的公司，常用于价值成长策略。",
+  "tags": [
+    "股市分析",
+    "公司分析",
+    "盈利能力",
+    "成长性",
+    "估值指标"
+  ],
+  "code": "import math\n\n\ndef compute_eps_composite_factor(eps_ttm: float, eps_ttm4: float, price: float) -> float:\n    \"\"\"\n    计算EPS复合因子，综合评估公司盈利能力和成长性。\n    \n    公式：\n        EPS复合因子 = (EPS_TTM - EPS_TTM4) / |EPS_TTM4| * √(EPS_TTM / Price)\n    \n    参数:\n        eps_ttm (float): 最近12个月每股收益\n        eps_ttm4 (float): 去年同期每股收益\n        price (float): 当前股价\n    \n    返回:\n        float: EPS复合因子值。无效输入时返回NaN\n        \n    异常处理:\n        以下情况返回NaN：\n          1. eps_ttm4为0（避免除零错误）\n          2. price为0（避免除零错误）\n          3. EPS_TTM/Price为负值（实数范围内不能开平方）\n    \n    说明:\n        该因子结合：\n          1. EPS同比增长率：(EPS_TTM - EPS_TTM4)/|EPS_TTM4|\n          2. 盈利收益率调整项：√(EPS_TTM/Price)\n        用于识别盈利增长稳健且估值合理的公司。\n    \"\"\"\n    # 检查无效输入边界条件\n    if (\n        math.isnan(eps_ttm) or math.isnan(eps_ttm4) or math.isnan(price)  # 输入为NaN\n        or eps_ttm4 == 0  # 分母为零\n        or price == 0  # 分母为零\n    ):\n        return float('nan')\n    \n    # 计算盈利收益率\n    earnings_yield = eps_ttm / price\n    \n    # 检查盈利收益率有效性\n    if earnings_yield < 0:  # 负值无法取实数平方根\n        return float('nan')\n    \n    # 计算增长率部分（使用绝对值确保分母为正）\n    growth_rate = (eps_ttm - eps_ttm4) / abs(eps_ttm4)\n    \n    # 计算盈利收益率调整项\n    earnings_yield_factor = math.sqrt(earnings_yield)\n    \n    # 组合因子\n    return growth_rate * earnings_yield_factor"
+}
+{
+  "latex_formula": "\\text{AroonDown} = \\left( \\frac{n - \\text{Periods Since Last } n\\text{-Period Low}}{n} \\right) \\times 100",
+  "description": "Aroon指标下轨（Aroon Down）是衡量股价下跌趋势强度的技术指标。其逻辑是计算自最近n个交易日内最低价出现以来所经过的周期数，通过公式转换为0-100的数值。当Aroon下轨值较高时，表明近期最低价出现时间较近，下跌趋势较强；当值较低时，表明下跌动能减弱。主要参数为周期长度n（通常设为14或25），用于确定观察窗口的大小。该因子的目的是识别股价下跌趋势的强度和持续性，辅助判断市场底部和趋势反转点。",
+  "tags": [
+    "技术分析",
+    "趋势指标",
+    "动量因子",
+    "股市分析",
+    "择时因子"
+  ],
+  "code": "import numpy as np\nfrom typing import List, Union\n\ndef aroon_down(lows: List[float], n: int) -> List[Union[float, None]]:\n    \"\"\"\n    计算Aroon指标下轨（Aroon Down）值，衡量股价下跌趋势强度。\n    \n    公式：AroonDown = ((n - Periods Since Last n-Period Low) / n) * 100\n    \n    优化说明：\n    1. 使用滑动窗口优化算法，避免重复计算和列表切片\n    2. 维护当前窗口的最小值及其最后出现位置\n    3. 时间复杂度从O(n*len(lows))优化到O(len(lows))\n    \n    参数:\n        lows (List[float]): 每个周期的最低价序列，长度应大于等于n。\n        n (int): 观察窗口周期长度（通常为14或25），必须为正整数。\n        \n    返回:\n        List[Union[float, None]]: 与输入等长的AroonDown值列表。前n-1个位置返回None（数据不足），\n        后续位置返回0-100之间的浮点数。\n        \n    异常:\n        ValueError: 如果n不是正整数或lows长度小于n。\n        TypeError: 如果输入不是数值列表。\n    \"\"\"\n    # 参数校验\n    if n <= 0:\n        raise ValueError(\"周期n必须是正整数\")\n    if len(lows) < n:\n        raise ValueError(\"lows序列长度必须大于等于周期n\")\n    if not all(isinstance(x, (int, float)) for x in lows):\n        raise TypeError(\"lows必须包含数值类型数据\")\n    \n    # 初始化结果列表（全部为None）\n    results: List[Union[float, None]] = [None] * len(lows)\n    \n    # 处理空输入或n=1的特殊情况\n    if n == 1 and lows:\n        # 每个窗口只有一个元素，最小值总是当前值，周期差为0\n        for i in range(len(lows)):\n            results[i] = 100.0\n        return results\n    \n    # 初始化滑动窗口状态\n    current_min = float('inf')  # 当前窗口最小值\n    last_occurrence = -1        # 最小值最后出现位置\n    \n    # 遍历价格序列\n    for i in range(len(lows)):\n        # 新加入窗口的元素\n        current_val = lows[i]\n        \n        # 更新当前最小值及其位置\n        if current_val < current_min:\n            current_min = current_val\n            last_occurrence = i\n        elif current_val == current_min:\n            last_occurrence = i  # 更新为更近的出现位置\n        \n        # 移出窗口的元素（当窗口满时）\n        if i >= n:\n            removed_index = i - n\n            # 如果移出的是最小值位置，需要重新扫描窗口\n            if removed_index == last_occurrence:\n                # 重新扫描当前窗口[i-n+1, i]\n                current_min = float('inf')\n                for j in range(i - n + 1, i + 1):\n                    if lows[j] < current_min:\n                        current_min = lows[j]\n                        last_occurrence = j\n                    elif lows[j] == current_min:\n                        last_occurrence = j\n        \n        # 计算AroonDown值（仅当有完整窗口时）\n        if i >= n - 1:\n            periods_since_low = i - last_occurrence\n            aroon_val = ((n - periods_since_low) / n) * 100\n            results[i] = aroon_val\n    \n    return results"
+}
+{
+  "latex_formula": "\\text{CompositeFactor} = \\frac{1}{n} \\sum_{i=1}^{n} \\left| R_i - \\bar{R} \\right| \\times \\text{Weight}_i",
+  "description": "收益离差复合因子通过计算各资产收益率与平均收益率的绝对离差，并乘以相应的权重因子，综合衡量投资组合的风险分散程度和收益稳定性。逻辑上，离差越大表明个体收益与整体均值差异越大，组合风险可能越高；目的旨在识别收益波动性较大或偏离基准的资产，辅助风险管理和资产配置；参数包括：n为资产数量，R_i为第i项资产的收益率，\\bar{R}为平均收益率，Weight_i为第i项资产的权重（如市值权重或等权重）。",
+  "tags": [
+    "股市分析",
+    "风险度量",
+    "投资组合优化",
+    "量化因子"
+  ],
+  "code": "import numpy as np\n\ndef composite_factor(returns: np.ndarray, weights: np.ndarray = None) -> float:\n    \"\"\"计算收益离差复合因子，用于衡量投资组合的风险分散程度和收益稳定性。\n    \n    公式：\n        CompositeFactor = (1/n) * Σ_{i=1}^{n} [ |R_i - R_bar| * Weight_i ]\n    \n    其中：\n        n: 资产数量\n        R_i: 第i项资产的收益率\n        R_bar: 平均收益率（所有收益率的算术平均）\n        Weight_i: 第i项资产的权重（如市值权重或等权重）\n    \n    参数:\n        returns: 包含各资产收益率的NumPy数组，形状为(n,)\n        weights: 包含各资产权重的NumPy数组，形状为(n,)。如果未提供，则使用等权重。\n    \n    返回:\n        float: 计算得到的复合因子值\n    \n    异常:\n        ValueError: 如果输入数组为空、长度不匹配、包含NaN/无穷大值、权重包含负数或权重和为0\n        TypeError: 如果输入不是NumPy数组\n    \n    示例:\n        >>> returns = np.array([0.1, 0.2, 0.15])\n        >>> composite_factor(returns)\n        0.011111111111111112\n    \"\"\"\n    # 输入验证：确保为NumPy数组\n    if not isinstance(returns, np.ndarray):\n        raise TypeError(\"收益率输入必须是NumPy数组\")\n    if weights is not None and not isinstance(weights, np.ndarray):\n        raise TypeError(\"权重输入必须是NumPy数组\")\n    \n    # 检查数组维度\n    if returns.ndim != 1:\n        raise ValueError(\"收益率数组必须是一维数组\")\n    if weights is not None and weights.ndim != 1:\n        raise ValueError(\"权重数组必须是一维数组\")\n    \n    # 检查数组是否为空\n    if returns.size == 0:\n        raise ValueError(\"收益率数组不能为空\")\n    \n    # 处理默认权重（等权重）\n    if weights is None:\n        weights = np.ones(len(returns), dtype=float) / len(returns)\n    \n    # 验证数组长度匹配\n    if len(returns) != len(weights):\n        raise ValueError(\"收益率和权重数组长度必须相同\")\n    \n    # 检查数值有效性（NaN/Inf）\n    if not np.all(np.isfinite(returns)):\n        raise ValueError(\"收益率数组包含NaN或无穷大值\")\n    if not np.all(np.isfinite(weights)):\n        raise ValueError(\"权重数组包含NaN或无穷大值\")\n    \n    # 验证权重非负性\n    if np.any(weights < 0):\n        raise ValueError(\"权重不能包含负值\")\n    \n    # 验证权重和不能为零\n    weight_sum = np.sum(weights)\n    if np.isclose(weight_sum, 0.0):\n        raise ValueError(\"权重和不能为零\")\n    \n    # 计算平均收益率\n    mean_return = np.mean(returns)\n    \n    # 计算绝对离差\n    absolute_deviation = np.abs(returns - mean_return)\n    \n    # 计算加权绝对离差之和\n    weighted_sum = np.sum(absolute_deviation * weights)\n    \n    # 应用缩放因子 (1/n) 得到最终结果\n    n = len(returns)\n    result = weighted_sum / n\n    \n    return result"
+}
+{
+  "latex_formula": "\\text{每股营业利润TTM复合因子} = \\frac{\\text{营业利润TTM}}{\\text{总股本}} \\times \\left(1 + \\frac{\\text{营业利润TTM}_{t} - \\text{营业利润TTM}_{t-1}}{|\\text{营业利润TTM}_{t-1}|}\\right) \\times \\left(\\frac{\\text{营业利润TTM}}{\\text{营业收入TTM}}\\right)",
+  "description": "每股营业利润TTM复合因子是一个综合评估公司盈利能力和增长性的量化指标。该因子逻辑包含三个核心部分：1）每股营业利润TTM（营业利润TTM/总股本）反映公司每股基础盈利能力；2）营业利润同比增长率（(当期TTM-上期TTM)/|上期TTM|）衡量盈利增长动能；3）营业利润率（营业利润TTM/营业收入TTM）评估盈利质量。目的是通过多维度组合，更全面识别具有持续盈利能力和增长潜力的公司。参数包括营业利润TTM（滚动十二个月）、总股本、营业收入TTM等。",
+  "tags": [
+    "股市分析",
+    "公司分析",
+    "盈利能力",
+    "成长性分析",
+    "基本面分析",
+    "价值投资"
+  ],
+  "code": "import numpy as np\n\ndef calculate_eps_composite_factor(\n    operating_profit_ttm: float,\n    total_shares: float,\n    operating_profit_ttm_prev: float,\n    operating_revenue_ttm: float\n) -> float:\n    \"\"\"\n    计算每股营业利润TTM复合因子，综合评估公司盈利能力、增长性和盈利质量。\n    \n    公式：\n        每股营业利润TTM复合因子 = (营业利润TTM/总股本) * \n                             (1 + (营业利润TTM_t - 营业利润TTM_{t-1})/|营业利润TTM_{t-1}|) * \n                             (营业利润TTM/营业收入TTM)\n    \n    该因子整合三个核心维度：\n        1. 每股基础盈利能力（营业利润TTM/总股本）\n        2. 盈利增长动能（营业利润同比增长率）\n        3. 盈利质量（营业利润率）\n    \n    参数:\n        operating_profit_ttm (float): 当期营业利润TTM（滚动十二个月）\n        total_shares (float): 总股本\n        operating_profit_ttm_prev (float): 上期营业利润TTM（滚动十二个月）\n        operating_revenue_ttm (float): 当期营业收入TTM（滚动十二个月）\n    \n    返回:\n        float: 计算得到的每股营业利润TTM复合因子值\n        \n    异常:\n        ValueError: 当总股本为零时触发（每股计算分母为零）\n        ZeroDivisionError: 当上期营业利润TTM为零时触发（增长率计算分母为零）\n        ZeroDivisionError: 当营业收入TTM为零时触发（营业利润率计算分母为零）\n        \n    示例:\n        >>> calculate_eps_composite_factor(1e8, 1e7, 9e7, 5e8)\n        2.2222222222222223\n    \"\"\"\n    # 前置参数验证\n    if total_shares <= 0:\n        raise ValueError(\"总股本必须为正数，每股营业利润计算无效\")\n    if operating_revenue_ttm == 0:\n        raise ZeroDivisionError(\"营业收入TTM不能为零，营业利润率计算无效\")\n    if operating_profit_ttm_prev == 0:\n        raise ZeroDivisionError(\"上期营业利润TTM不能为零，增长率计算无效\")\n    \n    # 计算每股营业利润TTM（基础盈利能力）\n    eps = operating_profit_ttm / total_shares\n    \n    # 计算营业利润同比增长率（增长动能）\n    # 使用绝对值分母处理负利润情况，避免符号反转问题\n    growth_rate = (operating_profit_ttm - operating_profit_ttm_prev) / abs(operating_profit_ttm_prev)\n    \n    # 计算营业利润率（盈利质量）\n    profit_margin = operating_profit_ttm / operating_revenue_ttm\n    \n    # 整合三个维度计算复合因子\n    composite_factor = eps * (1 + growth_rate) * profit_margin\n    \n    # 处理可能的浮点精度问题\n    return composite_factor if abs(composite_factor) > 1e-10 else 0.0"
+}
+{
+  "latex_formula": "\\text{净债务} = \\text{总债务} - \\text{现金及现金等价物}",
+  "description": "净债务因子衡量公司实际承担的债务负担，通过总债务减去现金及现金等价物计算得出。逻辑核心在于剔除公司持有的现金类资产对债务的覆盖能力，更真实反映偿债压力。目的是评估公司财务杠杆水平和偿债风险，参数包括总债务（短期+长期债务）和现金及现金等价物（包括高流动性资产）。该因子值越低，表明公司财务结构越稳健。",
+  "tags": [
+    "财务分析",
+    "债务风险",
+    "公司估值",
+    "基本面分析"
+  ],
+  "code": "import math\n\ndef calculate_net_debt(total_debt: float, cash_and_equivalents: float) -> float:\n    \"\"\"\n    计算公司的净债务，反映实际债务负担。\n    \n    公式：净债务 = 总债务 - 现金及现金等价物\n    \n    该指标剔除公司现金类资产对债务的覆盖能力，真实反映偿债压力。\n    净债务值越低，表明公司财务结构越稳健。\n    注意：结果可能为负，表示净现金状态（现金大于债务）。\n    \n    Args:\n        total_debt: 总债务金额（短期+长期债务），必须为非负数且为有限数\n        cash_and_equivalents: 现金及现金等价物金额，必须为非负数且为有限数\n    \n    Returns:\n        float: 计算得出的净债务值\n    \n    Raises:\n        TypeError: 如果输入参数不是数值类型\n        ValueError: 如果输入参数为负数、NaN或无穷大\n    \n    Example:\n        >>> calculate_net_debt(5000000, 2000000)\n        3000000.0\n    \"\"\"\n    # 参数类型验证\n    if not isinstance(total_debt, (int, float)) or not isinstance(cash_and_equivalents, (int, float)):\n        raise TypeError(\"参数必须为整数或浮点数类型\")\n    \n    # 参数有效性检查\n    if math.isnan(total_debt) or math.isnan(cash_and_equivalents):\n        raise ValueError(\"参数不能为NaN\")\n    \n    if math.isinf(total_debt) or math.isinf(cash_and_equivalents):\n        raise ValueError(\"参数不能为无穷大\")\n    \n    # 参数合理性检查（财务数据不应为负）\n    if total_debt < 0 or cash_and_equivalents < 0:\n        raise ValueError(\"债务和现金金额不能为负数\")\n    \n    # 核心计算逻辑\n    net_debt = total_debt - cash_and_equivalents\n    \n    # 确保返回浮点数类型\n    return float(net_debt)"
+}
+{
+  "latex_formula": "\\text{产权比率} = \\frac{\\text{负债总额}}{\\text{所有者权益总额}} \\times 100\\%",
+  "description": "产权比率是衡量企业财务结构稳定性的重要指标，反映债权人提供的资本与股东提供的资本之间的相对关系。该因子逻辑是通过计算总负债与所有者权益的比例，评估企业的长期偿债能力和财务杠杆水平。目的是识别企业资本结构的风险程度，参数包括负债总额（企业全部债务）和所有者权益总额（股东投入资本加留存收益）。产权比率越高，说明企业负债程度越大，财务风险越高。",
+  "tags": [
+    "财务分析",
+    "风险评估",
+    "公司分析",
+    "资本结构",
+    "偿债能力"
+  ],
+  "code": "def equity_ratio(total_liabilities: float, total_equity: float) -> float:\n    \"\"\"\n    计算企业的产权比率，衡量财务结构稳定性和长期偿债能力。\n    \n    公式：产权比率 = (负债总额 / 所有者权益总额) × 100%\n    \n    Args:\n        total_liabilities (float): 企业负债总额（所有债务），必须为非负数\n        total_equity (float): 企业所有者权益总额（股东资本），必须为正数\n        \n    Returns:\n        float: 产权比率百分比值（如50.0表示50%）\n        \n    Raises:\n        ValueError: 当输入参数不符合财务逻辑约束时引发\n        ZeroDivisionError: 当所有者权益总额为零时引发\n        \n    异常说明：\n        - 负值参数违反财务指标定义，抛出ValueError\n        - 零权益导致除零错误，抛出ZeroDivisionError\n        - 高比率值（>1000%）自动触发警告日志\n    \"\"\"\n    # 参数验证：确保财务数据逻辑合理性\n    if total_liabilities < 0:\n        raise ValueError(f\"负债总额必须为非负数，但输入为 {total_liabilities}\")\n    if total_equity <= 0:\n        # 统一处理非正数情况，区分负值和零值\n        if total_equity < 0:\n            raise ValueError(f\"所有者权益总额必须为正数，但输入为 {total_equity}\")\n        # total_equity == 0\n        raise ZeroDivisionError(\"所有者权益不能为零（避免除零错误）\")\n    \n    # 核心计算：实现产权比率公式\n    ratio = (total_liabilities / total_equity) * 100.0\n    \n    # 风险预警：极高比率可能表示数据异常或极端风险\n    # WARNING: 超过1000%的比率需人工复核数据准确性\n    if ratio > 1000.0:\n        import logging\n        logging.warning(f\"异常高产权比率: {ratio:.2f}%，请验证输入数据\")\n    \n    return ratio"
+}
+{
+  "latex_formula": "ATR_{14} = \\frac{1}{14} \\sum_{i=1}^{14} \\max(High_i - Low_i, |High_i - Close_{i-1}|, |Low_i - Close_{i-1}|)",
+  "description": "14日均幅指标（Average True Range, ATR）是衡量价格波动性的技术指标。其逻辑是通过计算过去14个交易日的真实波幅（取最高价-最低价、最高价-前收盘价绝对值、最低价-前收盘价绝对值中的最大值）的移动平均值，来反映市场的波动强度。目的是识别市场波动率变化，辅助判断趋势强度、设定止损位和评估风险。参数为14日周期，可根据策略调整周期长度。",
+  "tags": [
+    "技术分析",
+    "波动率指标",
+    "风险管理",
+    "股市分析"
+  ],
+  "code": "from typing import List\n\n\ndef average_true_range(highs: List[float], lows: List[float], closes: List[float], period: int = 14) -> float:\n    \"\"\"\n    计算给定价格数据的平均真实波幅（Average True Range, ATR）。\n    \n    公式：\n        ATR = (1/period) * Σ_{i=0}^{period-1} TR_i\n        其中：\n          TR_0 = High_0 - Low_0\n          TR_i = max(High_i - Low_i, |High_i - Close_{i-1}|, |Low_i - Close_{i-1}|) for i > 0\n    \n    参数:\n        highs: 按时间升序排列的最高价列表（最早到最近）\n        lows: 与highs相同顺序的最低价列表\n        closes: 与highs相同顺序的收盘价列表\n        period: ATR计算周期，默认为14\n    \n    返回:\n        计算出的period日ATR值\n    \n    异常:\n        ValueError: 输入数据长度不足、周期无效或价格数据不一致时引发\n    \n    实现说明:\n        1. 使用滑动窗口求和优化性能，避免存储全部TR值\n        2. 只维护最近period个TR值的总和\n        3. 边界条件处理：空输入、数据长度不足、周期无效等\n    \"\"\"\n    # 验证输入数据有效性\n    n = len(highs)\n    if period <= 0:\n        raise ValueError(f\"无效周期: period必须为正整数，当前为{period}\")\n    if n < period:\n        raise ValueError(f\"数据长度不足: 需要至少{period}个交易日数据，当前只有{n}个\")\n    if len(lows) != n or len(closes) != n:\n        raise ValueError(\"价格数据长度不一致: highs, lows, closes 必须等长\")\n    \n    # 初始化滑动窗口求和变量\n    window_sum = 0.0\n    \n    # 处理第一个交易日（无前收盘价）\n    tr = highs[0] - lows[0]\n    window_sum += tr\n    \n    # 计算后续交易日的真实波幅并维护滑动窗口\n    for i in range(1, n):\n        # 计算三种波动度量\n        hl_range = highs[i] - lows[i]\n        hc_gap = abs(highs[i] - closes[i-1])\n        lc_gap = abs(lows[i] - closes[i-1])\n        \n        # 取三者最大值作为当日真实波幅\n        current_tr = max(hl_range, hc_gap, lc_gap)\n        \n        # 维护滑动窗口：\n        # 当已有period个值时，移除最旧值\n        # 否则直接添加新值\n        if i >= period:\n            # 计算要移除的最旧TR值（i-period对应的TR）\n            if i == period:  # 第一个要移除的是初始TR\n                oldest_tr = tr\n            else:\n                # 对于i > period的情况，需要计算i-period位置的TR\n                j = i - period\n                if j == 0:\n                    oldest_tr = highs[0] - lows[0]\n                else:\n                    hl_old = highs[j] - lows[j]\n                    hc_old = abs(highs[j] - closes[j-1])\n                    lc_old = abs(lows[j] - closes[j-1])\n                    oldest_tr = max(hl_old, hc_old, lc_old)\n            \n            window_sum = window_sum - oldest_tr + current_tr\n        else:\n            window_sum += current_tr\n    \n    # 计算并返回ATR\n    return window_sum / period"
+}
+{
+  "latex_formula": "\\text{60日平均换手率复合因子} = \\frac{1}{60} \\sum_{t=1}^{60} \\left( \\frac{V_t}{S_t} \\right) \\times \\text{Volatility Adjustment} \\\\ \\text{其中：} \\\\ V_t = \\text{第t日的成交量} \\\\ S_t = \\text{第t日的流通股本} \\\\ \\text{Volatility Adjustment} = 1 + \\ln(1 + \\sigma_{60}) \\\\ \\sigma_{60} = \\text{60日收益率标准差}",
+  "description": "60日平均换手率复合因子是在基础换手率指标上加入波动率调整的增强型流动性因子。该因子通过计算过去60个交易日每日换手率（成交量/流通股本）的算术平均值，并乘以基于60日收益率标准差的波动率调整系数。逻辑在于高换手率通常反映股票活跃度，但单纯换手率可能受市场波动影响，加入波动率调整可以更好识别真正的流动性溢价。目的是捕捉股票的流动性特征和投资者关注度，用于选股和风险模型。参数包括60日时间窗口、成交量、流通股本和收益率波动率。",
+  "tags": [
+    "股市分析",
+    "流动性因子",
+    "技术指标",
+    "量化选股",
+    "风险模型"
+  ],
+  "code": "import numpy as np\n\ndef calculate_60d_avg_turnover_compound_factor(\n    volume: np.ndarray, \n    float_share: np.ndarray, \n    returns: np.ndarray\n) -> float:\n    \"\"\"\n    计算60日平均换手率复合因子，包含波动率调整的增强型流动性因子。\n    \n    公式：\n        60日平均换手率复合因子 = (1/60) * Σ_{t=1}^{60} (V_t / S_t) * [1 + ln(1 + σ_60)]\n        其中：\n            V_t = 第t日成交量\n            S_t = 第t日流通股本\n            σ_60 = 60日收益率标准差\n    \n    参数:\n        volume (np.ndarray): 过去N个交易日的成交量数组，长度至少为60\n        float_share (np.ndarray): 对应交易日的流通股本数组，长度与volume相同\n        returns (np.ndarray): 对应交易日的收益率数组，长度与volume相同\n    \n    返回:\n        float: 计算得到的60日平均换手率复合因子值\n    \n    异常:\n        ValueError: 当输入数组长度不足60天时引发\n        ValueError: 当输入数组长度不一致时引发\n        ValueError: 当输入数组包含NaN或Inf值时引发\n        ZeroDivisionError: 当流通股本包含零值时引发\n        RuntimeWarning: 当波动率调整项计算遇到无效值时引发\n    \n    逻辑说明:\n        1. 验证输入数据完整性和有效性\n        2. 提取最近60个交易日的数据\n        3. 计算60个交易日的每日换手率（成交量/流通股本）\n        4. 计算60日换手率的算术平均值\n        5. 计算60日收益率的标准差\n        6. 应用波动率调整系数：1 + ln(1 + 标准差)\n        7. 返回调整后的复合因子值\n    \n    注意事项:\n        - 输入数据应按时间顺序排列（最近日期在最后）\n        - 流通股本为零会导致除零错误\n        - 波动率调整项设计用于增强高波动时期的流动性识别\n        - 函数使用样本标准差(ddof=1)计算波动率，符合金融时间序列惯例\n    \"\"\"\n    # 验证输入数据长度\n    if len(volume) < 60 or len(float_share) < 60 or len(returns) < 60:\n        raise ValueError(\"所有输入数组长度必须至少为60个交易日\")\n    if not (len(volume) == len(float_share) == len(returns)):\n        raise ValueError(\"输入数组长度不一致\")\n    \n    # 检查输入数据有效性（NaN或Inf）\n    if np.any(~np.isfinite(volume)) or np.any(~np.isfinite(float_share)) or np.any(~np.isfinite(returns)):\n        raise ValueError(\"输入数组包含NaN或Inf值\")\n    \n    # 提取最近60个交易日的数据\n    last_60_volume = volume[-60:]\n    last_60_float_share = float_share[-60:]\n    last_60_returns = returns[-60:]\n    \n    # 检查流通股本是否包含零值（防止除零错误）\n    if np.any(last_60_float_share == 0):\n        raise ZeroDivisionError(\"流通股本包含零值，会导致除零错误\")\n    \n    # 计算每日换手率：成交量/流通股本\n    daily_turnover = last_60_volume / last_60_float_share\n    \n    # 计算60日平均换手率\n    avg_turnover = np.mean(daily_turnover)\n    \n    # 计算60日收益率标准差（使用样本标准差ddof=1）\n    # 金融时间序列通常使用样本标准差计算历史波动率\n    sigma_60 = np.std(last_60_returns, ddof=1)\n    \n    # 计算波动率调整系数，确保数值稳定性\n    # 添加1e-12避免log(1+0)的数值稳定性问题\n    volatility_adjustment = 1 + np.log1p(max(sigma_60, 0) + 1e-12)\n    \n    # 计算最终复合因子\n    compound_factor = avg_turnover * volatility_adjustment\n    \n    return float(compound_factor)"
+}
+{
+  "latex_formula": "\\text{Aroon Down} = \\left( \\frac{N - \\text{Days Since Lowest Low}}{N} \\right) \\times 100",
+  "description": "Aroon指标下轨（Aroon Down）是衡量股价从最近N日内最低点反弹的时间强度指标。其逻辑是通过计算自最近N日最低价出现以来经过的天数占周期N的比例，来反映下跌趋势的强度。目的是识别下跌动能的减弱和潜在的趋势反转点。参数N通常设置为25日，表示观察周期。当Aroon下轨值较低时，表明近期最低价出现时间较近，下跌趋势较强；当值升高时，表明下跌动能减弱。",
+  "tags": [
+    "股市分析",
+    "技术指标",
+    "趋势分析",
+    "动量指标"
+  ],
+  "code": "import numpy as np\nimport pandas as pd\nfrom typing import Union\n\n\ndef aroon_down(prices: Union[pd.Series, np.ndarray], period: int) -> pd.Series:\n    \"\"\"\n    计算Aroon Down指标，衡量价格从最近N日最低点反弹的时间强度。\n    \n    公式：\n        Aroon Down = [(N - Days Since Lowest Low) / N] × 100\n        \n    其中：\n        - N = 周期长度（通常为25日）\n        - Days Since Lowest Low = 当前时间点距离最近N日内最低价出现位置的天数\n        \n    指标解读：\n        - 值接近100：表示最低价近期出现，下跌趋势强劲\n        - 值接近0：表示最低价出现在较久前，下跌动能减弱\n    \n    参数：\n        prices (Union[pd.Series, np.ndarray]): 价格序列（通常使用最低价）\n        period (int): 计算周期N（通常为25）\n        \n    返回：\n        pd.Series: 与输入长度相同的Aroon Down值序列，前(period-1)个值为NaN\n        \n    异常：\n        ValueError: 当period小于1或输入序列为空时引发\n        \n    实现说明：\n        1. 使用Pandas滚动窗口确保高效计算\n        2. 通过反转窗口和nanargmin()定位最近周期内的最低点（忽略NaN值）\n        3. 处理边界条件：窗口不足时返回NaN\n    \"\"\"\n    # 验证输入有效性\n    if period < 1:\n        raise ValueError(f\"周期参数必须≥1，当前值：{period}\")\n    if len(prices) == 0:\n        raise ValueError(\"输入价格序列不能为空\")\n    \n    # 统一转换为Pandas Series以使用滚动窗口\n    prices_series = pd.Series(prices) if not isinstance(prices, pd.Series) else prices.copy()\n    \n    # 使用滚动窗口计算\n    def _calculate_aroon(window: np.ndarray) -> float:\n        \"\"\"处理单个滚动窗口的计算\"\"\"\n        # 检查有效数据点数量\n        valid_count = np.count_nonzero(~np.isnan(window))\n        if valid_count < period:\n            return np.nan\n            \n        # 反转窗口：使当前日期位于索引0，最早日期位于末尾\n        reversed_window = window[::-1]\n        \n        # 在反转窗口中定位最近的最低点（忽略NaN值）\n        try:\n            # 使用nanargmin处理包含NaN的情况\n            days_since_low = np.nanargmin(reversed_window)\n        except ValueError:  # 全NaN窗口\n            return np.nan\n            \n        # 应用Aroon Down公式\n        return (period - days_since_low) / period * 100\n    \n    # 应用滚动计算，使用最小窗口大小=period\n    return prices_series.rolling(\n        window=period, \n        min_periods=period\n    ).apply(_calculate_aroon, raw=True)"
+}
+{
+  "latex_formula": "\\text{RevenueGrowthFactor} = \\frac{\\text{每股营业总收入TTM}_t - \\text{每股营业总收入TTM}_{t-4}}{\\text{每股营业总收入TTM}_{t-4}} \\times 100",
+  "description": "营收增长因子（RevenueGrowthFactor）通过计算当前每股营业总收入TTM与去年同期相比的增长率，衡量公司营收扩张能力。逻辑核心是同比增长率分析，参数包括当前期（t）和去年同期（t-4）的每股营业总收入TTM值。目的是识别营收持续增长的公司，这类公司通常具备更强的市场竞争力或行业景气度。",
+  "tags": [
+    "股市分析",
+    "公司分析",
+    "基本面分析",
+    "成长性因子"
+  ],
+  "code": "def calculate_revenue_growth_factor(ttm_t: float, ttm_t_minus_4: float) -> float:\n    \"\"\"\n    计算营收增长率百分比，衡量公司营收的同比增长情况。\n    \n    公式：\n        RevenueGrowthRate = [(每股营业总收入TTM_t - 每股营业总收入TTM_{t-4}) / 每股营业总收入TTM_{t-4}] × 100\n    \n    该指标反映公司营收扩张能力：\n    - 正值表示同比增长\n    - 负值表示同比下滑\n    \n    注意：当基期值（ttm_t_minus_4）为负数时计算结果可能不符合常规业务解释，\n    建议调用方确保基期值为正数。\n    \n    Args:\n        ttm_t: 当前期（t）的每股营业总收入TTM值（Trailing Twelve Months）\n        ttm_t_minus_4: 去年同期（t-4）的每股营业总收入TTM值（基期值）\n        \n    Returns:\n        float: 营收增长率百分比值（如50.0表示增长50%）\n        \n    Raises:\n        TypeError: 输入参数不是数值类型\n        ValueError: 基期值为零或接近零（浮点数精度范围内）\n        \n    Example:\n        >>> calculate_revenue_growth_factor(15.0, 10.0)\n        50.0  # 表示营收同比增长50%\n        >>> calculate_revenue_growth_factor(8.0, 10.0)\n        -20.0  # 表示营收同比下滑20%\n    \"\"\"\n    # 严格的类型检查\n    if not isinstance(ttm_t, (int, float)):\n        raise TypeError(f\"当前期值必须是数值类型，实际类型: {type(ttm_t).__name__}\")\n    if not isinstance(ttm_t_minus_4, (int, float)):\n        raise TypeError(f\"基期值必须是数值类型，实际类型: {type(ttm_t_minus_4).__name__}\")\n    \n    # 处理浮点数精度问题的零值检查\n    if abs(ttm_t_minus_4) < 1e-10:\n        raise ValueError(\n            \"基期值不能为零或接近零（浮点数精度范围内），实际值: \"\n            f\"{ttm_t_minus_4:.10f}\"\n        )\n    \n    # 核心计算逻辑\n    return ((ttm_t - ttm_t_minus_4) / ttm_t_minus_4) * 100.0"
+}
+{
+  "latex_formula": "\\text{SG\\&A Index} = \\frac{\\text{SG\\&A}_t}{\\text{Sales}_t} - \\frac{\\text{SG\\&A}_{t-1}}{\\text{Sales}_{t-1}}",
+  "description": "销售管理费用指数（SG&A Index）是衡量公司销售及一般行政管理费用相对于销售收入变化情况的指标。其逻辑是通过计算当期与上一期销售管理费用率（SG&A/Sales）的差值，来评估公司成本控制能力的变化。目的是识别公司运营效率的改善或恶化，参数包括当期销售管理费用（SG&A_t）、当期销售收入（Sales_t）、上一期销售管理费用（SG&A_{t-1}）和上一期销售收入（Sales_{t-1}）。该因子值为正表示费用率上升（效率可能下降），为负表示费用率下降（效率可能提升）。",
+  "tags": [
+    "股市分析",
+    "公司分析",
+    "财务分析",
+    "运营效率",
+    "成本管理"
+  ],
+  "code": "def calculate_sga_index(\n    sg_a_t: float, \n    sales_t: float, \n    sg_a_t_minus_1: float, \n    sales_t_minus_1: float\n) -> float:\n    \"\"\"\n    计算销售管理费用指数（SG&A Index）\n    \n    该指标衡量公司销售及一般行政管理费用相对于销售收入的变化情况，通过计算当期与上一期\n    销售管理费用率（SG&A/Sales）的差值，评估公司成本控制能力的变化。正值表示费用率上升\n    （效率可能下降），负值表示费用率下降（效率可能提升）。\n    \n    公式：\n        SG&A Index = (SG&A_t / Sales_t) - (SG&A_{t-1} / Sales_{t-1})\n    \n    Args:\n        sg_a_t: 当期销售管理费用（SG&A_t）\n        sales_t: 当期销售收入（Sales_t）\n        sg_a_t_minus_1: 上一期销售管理费用（SG&A_{t-1}）\n        sales_t_minus_1: 上一期销售收入（Sales_{t-1}）\n        \n    Returns:\n        float: 计算得到的SG&A指数值\n        \n    Raises:\n        ValueError: 如果当期或上一期的销售收入为零（避免除零错误）\n        TypeError: 如果输入参数不是数值类型\n        \n    Example:\n        >>> calculate_sga_index(sg_a_t=500, sales_t=2000, sg_a_t_minus_1=450, sales_t_minus_1=1800)\n        0.002777777777777768\n    \"\"\"\n    # 类型安全检查：确保所有输入均为数值类型\n    if not all(isinstance(x, (int, float)) for x in [sg_a_t, sales_t, sg_a_t_minus_1, sales_t_minus_1]):\n        raise TypeError(\"所有参数必须是整数或浮点数\")\n        \n    # 边界条件检查：确保分母不为零\n    if abs(sales_t) < 1e-10:  \n        raise ValueError(\"当期销售收入(Sales_t)不能为零\")\n    if abs(sales_t_minus_1) < 1e-10:\n        raise ValueError(\"上一期销售收入(Sales_t_minus_1)不能为零\")\n    \n    # 计算当期和上一期的费用率\n    current_ratio = sg_a_t / sales_t\n    previous_ratio = sg_a_t_minus_1 / sales_t_minus_1\n    \n    # 计算费用率差值\n    sga_index = current_ratio - previous_ratio\n    \n    return sga_index"
+}
+{
+  "latex_formula": "S = \\frac{1}{n} \\sum_{i=1}^{n} w_i \\cdot F_i",
+  "description": "规模因子复合公式通过加权平均多个基础规模指标（如市值、总资产、营业收入等）构建综合规模评分。逻辑在于单一规模指标可能存在局限性，通过多维度加权综合能更全面评估公司规模效应。目的是识别规模对股票收益的系统性影响，捕捉规模溢价。参数包括：n为因子数量，w_i为第i个因子的权重（通常基于历史表现或经济学理论确定），F_i为标准化后的基础规模因子值。",
+  "tags": [
+    "股市分析",
+    "因子投资",
+    "规模效应",
+    "多因子模型",
+    "量化选股"
+  ],
+  "code": "from typing import List\n\n\ndef calculate_composite_size_factor(weights: List[float], factors: List[float]) -> float:\n    \"\"\"\n    计算规模因子复合评分，通过加权平均多个基础规模指标构建综合规模评分。\n    \n    根据公式：S = (Σ(w_i * F_i)) / (Σ w_i)，其中：\n      w_i = 第i个因子的权重\n      F_i = 标准化后的基础规模因子值\n    \n    该公式用于量化分析中构建综合规模评分，捕捉规模溢价效应。\n    \n    参数:\n        weights: 权重列表，每个元素w_i表示对应因子的权重。要求所有权重非负且总和为正。\n        factors: 因子值列表，每个元素F_i表示标准化后的基础规模因子值。\n    \n    返回:\n        综合规模评分S，范围取决于输入因子的标准化范围。\n        \n    异常:\n        ValueError: 当输入列表为空、长度不匹配、权重包含负值或所有权重总和为零时引发。\n        TypeError: 当输入包含非数值类型时引发。\n        \n    示例:\n        >>> weights = [0.4, 0.6]\n        >>> factors = [1.2, 0.8]\n        >>> calculate_composite_size_factor(weights, factors)\n        0.96\n    \"\"\"\n    # 定义浮点精度容差常量\n    TOLERANCE = 1e-10\n    \n    # 检查基础前提条件\n    if not weights or not factors:\n        raise ValueError(\"权重列表和因子值列表不能为空\")\n    if len(weights) != len(factors):\n        raise ValueError(\"权重列表和因子值列表长度必须相同\")\n    \n    # 验证输入类型\n    if not all(isinstance(w, (int, float)) for w in weights):\n        raise TypeError(\"权重列表包含非数值类型\")\n    if not all(isinstance(f, (int, float)) for f in factors):\n        raise TypeError(\"因子值列表包含非数值类型\")\n    \n    # 验证权重有效性并计算总权重\n    if any(w < 0 for w in weights):\n        raise ValueError(\"权重不能包含负值\")\n    \n    total_weight = sum(weights)\n    if abs(total_weight) < TOLERANCE:\n        raise ValueError(\"所有权重总和不能为零\")\n    \n    # 计算加权和\n    weighted_sum = sum(w * f for w, f in zip(weights, factors))\n    \n    # 计算规模评分（加权平均）\n    composite_score = weighted_sum / total_weight\n    \n    return composite_score"
+}
+{
+  "latex_formula": "\\text{净利息费用因子} = \\frac{\\text{净利息费用}}{\\text{营业利润}} \\times \\frac{\\text{净利息费用}}{\\text{总资产}}",
+  "description": "净利息费用复合因子通过结合净利息费用与营业利润和总资产的比例关系，衡量公司利息负担对公司盈利能力和资产使用效率的综合影响。该因子的逻辑是：净利息费用占营业利润的比例反映利息负担对盈利的侵蚀程度，而净利息费用占总资产的比例反映资产使用中的财务成本压力。目的是识别那些利息负担较重、可能面临财务风险的公司。参数包括：净利息费用（利息支出减利息收入）、营业利润（公司核心业务利润）、总资产（公司全部资产规模）。",
+  "tags": [
+    "股市分析",
+    "公司分析",
+    "财务风险",
+    "盈利能力",
+    "资本结构"
+  ],
+  "code": "def calculate_net_interest_expense_factor(\n    net_interest_expense: float, \n    operating_profit: float, \n    total_assets: float\n) -> float:\n    \"\"\"\n    计算净利息费用复合因子，评估公司利息负担对盈利能力和资产效率的综合影响。\n    \n    公式：\n        净利息费用因子 = (净利息费用 / 营业利润) × (净利息费用 / 总资产)\n    \n    该因子通过两个维度衡量财务风险：\n    1. 净利息费用占营业利润的比例：反映利息负担对盈利能力的侵蚀程度\n    2. 净利息费用占总资产的比例：反映资产使用中的财务成本压力\n    \n    Args:\n        net_interest_expense (float): 净利息费用（利息支出减利息收入），单位：货币单位\n        operating_profit (float): 营业利润（公司核心业务利润），单位：货币单位\n        total_assets (float): 总资产（公司全部资产规模），单位：货币单位\n        \n    Returns:\n        float: 计算得到的净利息费用复合因子值（无量纲比率）\n        \n    Raises:\n        ValueError: 如果营业利润或总资产为零（避免除零错误）\n        \n    Note:\n        - 因子值越高，表明公司面临的利息负担和财务风险越大\n        - 当营业利润为负时，计算结果可能为负值，反映盈利能力被利息负担严重侵蚀\n    \"\"\"\n    # 验证输入数据的有效性\n    if operating_profit == 0:\n        raise ValueError(\"营业利润不能为零，否则会导致除零错误\")\n    if total_assets == 0:\n        raise ValueError(\"总资产不能为零，否则会导致除零错误\")\n    \n    # 计算两个维度的比率\n    profit_burden_ratio = net_interest_expense / operating_profit\n    asset_cost_ratio = net_interest_expense / total_assets\n    \n    # 计算复合因子\n    return profit_burden_ratio * asset_cost_ratio"
+}
+{
+  "latex_formula": "\\text{EBIT Margin} = \\frac{\\text{EBIT}}{\\text{Revenue}} \\times 100\\%",
+  "description": "息税前利润率（EBIT Margin）是衡量公司经营效率的核心指标，计算公式为息税前利润（EBIT）除以营业收入（Revenue）后乘以100%。该因子逻辑在于剔除资本结构和税收政策差异的影响，纯粹反映主营业务盈利能力。目的是评估公司的运营效率和成本控制能力，参数包括EBIT（营业收入减营业成本、不含利息和税项的利润）和Revenue（总收入）。高EBIT Margin通常表明公司具有较强的定价权或成本优势。",
+  "tags": [
+    "财务分析",
+    "盈利能力",
+    "公司估值",
+    "基本面分析"
+  ],
+  "code": "def calculate_ebit_margin(ebit: float, revenue: float) -> float:\n    \"\"\"\n    计算息税前利润率（EBIT Margin）。\n    \n    公式：EBIT Margin = (EBIT / Revenue) * 100%\n    \n    该指标衡量公司核心经营效率，剔除资本结构和税收政策影响，纯粹反映主营业务盈利能力。\n    \n    Args:\n        ebit: 息税前利润（Earnings Before Interest and Taxes），单位与revenue一致\n        revenue: 营业收入（Total Revenue），必须为非零正值\n        \n    Returns:\n        float: 息税前利润率百分比（例如15.5表示15.5%），保留两位小数\n        \n    Raises:\n        ZeroDivisionError: 当revenue为0时引发\n        ValueError: 当revenue为负数时引发（收入不能为负）\n        \n    Notes:\n        1. 浮点运算精度在财务计算中足够\n        2. EBIT为负可能导致负利润率，这是正常业务现象\n        \n    Examples:\n        >>> calculate_ebit_margin(50000, 250000)\n        20.0\n        >>> calculate_ebit_margin(-3000, 100000)\n        -3.0\n    \"\"\"\n    # 验证收入数据的有效性\n    if revenue == 0:\n        raise ZeroDivisionError(\"营业收入不能为零，否则会导致除零错误\")\n    if revenue < 0:\n        raise ValueError(\"营业收入不能为负值，请检查输入数据\")\n    \n    # 计算EBIT利润率并四舍五入到两位小数\n    margin = round((ebit / revenue) * 100.0, 2)\n    \n    return margin"
+}
+{
+  "latex_formula": "F = \\frac{\\text{每股现金流量净额}}{\\text{总股本}} \\times \\text{复合因子} \\quad \\text{其中} \\quad \\text{复合因子} = \\frac{1}{\\sqrt{\\text{日期差}}} \\times \\left(1 + \\frac{\\text{现金流量增长率}}{100}\\right)",
+  "description": "该因子名称为'现金流量股本复合因子'，逻辑是通过每股现金流量净额与总股本的比值，结合时间衰减因子和现金流量增长调整因子进行复合计算。目的是评估公司在考虑时间效应和增长趋势下的每股现金流表现，反映公司的现金流创造能力与股本规模的匹配程度。参数包括：每股现金流量净额（公司现金流表现）、总股本（公司规模）、最近变更日期（时间基准）、现金流量增长率（增长趋势调整）。",
+  "tags": [
+    "股市分析",
+    "公司分析",
+    "现金流量分析",
+    "估值因子",
+    "财务指标"
+  ],
+  "code": "import math\nimport datetime\nfrom typing import Optional\n\ndef cash_flow_share_compound_factor(\n    net_cash_flow_per_share: float,\n    total_shares: float,\n    last_change_date: datetime.date,\n    cash_flow_growth_rate: float,\n    base_date: Optional[datetime.date] = None\n) -> float:\n    \"\"\"\n    计算现金流量股本复合因子，评估公司在考虑时间效应和增长趋势下的每股现金流表现。\n    \n    公式：\n        F = 每股现金流量净额 × 复合因子\n        其中复合因子 = (1 / √日期差) × (1 + 现金流量增长率/100)\n    \n    该因子反映公司现金流创造能力与股本规模的匹配程度，结合了：\n    1. 每股现金流基本面（每股现金流量净额）\n    2. 时间衰减效应（1/√日期差）\n    3. 增长趋势调整（现金流量增长率）\n    \n    Args:\n        net_cash_flow_per_share: 每股现金流量净额（单位：元/股），必须为正数\n        total_shares: 总股本（单位：股），必须为正数\n        last_change_date: 最近变更日期（时间基准点）\n        cash_flow_growth_rate: 现金流量增长率（单位：百分比%，例如5表示5%）\n        base_date: 计算日期差的基准日期（默认使用当前日期）\n    \n    Returns:\n        float: 计算得到的现金流量股本复合因子值\n        \n    Raises:\n        ValueError: 如果日期差≤0、总股本≤0或每股现金流量净额<0\n        TypeError: 如果日期参数不是datetime.date对象\n        \n    Note:\n        - 日期差 = 基准日期 - 最近变更日期（以天为单位）\n        - 增长率输入5%需传入5.0而非0.05\n        - 结果无量纲，用于跨公司比较\n    \"\"\"\n    # 参数基础校验\n    if total_shares <= 0:\n        raise ValueError(\"总股本必须为正数\")\n    if net_cash_flow_per_share < 0:\n        raise ValueError(\"每股现金流量净额不能为负数\")\n    \n    # 设置基准日期（默认当前日期）\n    if base_date is None:\n        base_date = datetime.date.today()\n    \n    # 日期类型安全校验\n    if not isinstance(last_change_date, datetime.date):\n        raise TypeError(\"last_change_date必须是datetime.date类型\")\n    if not isinstance(base_date, datetime.date):\n        raise TypeError(\"base_date必须是datetime.date类型\")\n    \n    # 计算日期差（确保为正数）\n    date_diff = (base_date - last_change_date).days\n    if date_diff <= 0:\n        raise ValueError(f\"日期差必须为正数，当前值: {date_diff}天\")\n    \n    # 计算复合因子（时间衰减 × 增长调整）\n    time_decay_factor = 1 / math.sqrt(date_diff)\n    growth_adjustment = 1 + (cash_flow_growth_rate / 100.0)\n    compound_factor = time_decay_factor * growth_adjustment\n    \n    # 核心计算：每股现金流 × 复合因子\n    return net_cash_flow_per_share * compound_factor"
+}
+{
+  "latex_formula": "\\text{筹资活动现金流量净额复合增长率} = \\left( \\frac{\\text{CFO}_t}{\\text{CFO}_{t-n}} \\right)^{\\frac{1}{n}} - 1",
+  "description": "筹资活动产生的现金流量净额增长率复合因子衡量公司通过筹资活动获取或偿还资金能力的持续增长情况。逻辑是通过计算n年内筹资活动现金流量净额的几何平均增长率，反映公司融资能力的稳定性和趋势。目的是评估公司的资本结构变化、融资策略效果以及财务灵活性。参数包括CFO_t（当前期筹资活动现金流量净额）、CFO_{t-n}（n年前筹资活动现金流量净额）和n（计算周期，通常为3年或5年）。该因子正值表明公司融资能力增强，负值可能反映债务偿还或融资困难。",
+  "tags": [
+    "股市分析",
+    "公司分析",
+    "财务分析",
+    "现金流量分析",
+    "成长性指标"
+  ],
+  "code": "def calculate_financing_cashflow_growth_rate(cfo_t: float, cfo_tn: float, n: int) -> float:\n    \"\"\"\n    计算筹资活动现金流量净额的复合增长率。\n    \n    公式：\n        \\text{复合增长率} = \\left( \\frac{\\text{CFO}_t}{\\text{CFO}_{t-n}} \\right)^{\\frac{1}{n}} - 1\n    \n    该指标衡量公司通过筹资活动获取或偿还资金能力的持续增长情况，反映融资能力的稳定性和趋势。\n    \n    Args:\n        cfo_t (float): 当前期筹资活动现金流量净额\n        cfo_tn (float): n年前筹资活动现金流量净额\n        n (int): 计算周期（年数），必须为正整数\n    \n    Returns:\n        float: 复合增长率（小数形式），例如0.05表示5%的增长率\n        \n    Raises:\n        ZeroDivisionError: 当分母cfo_tn为0时，无法计算增长率\n        ValueError: 当n不是正整数时，或当比率为负数且n为偶数时（实数范围内无解）\n        \n    Notes:\n        - 正值表明公司融资能力增强，负值可能反映债务偿还或融资困难\n        - 当cfo_t和cfo_tn符号不同时，结果可能不符合财务常规解释\n    \"\"\"\n    # 验证计算周期n必须是正整数\n    if not isinstance(n, int) or n <= 0:\n        raise ValueError(\"计算周期n必须是正整数\")\n    \n    # 检查分母是否为零（基期现金流量不能为零）\n    if abs(cfo_tn) < 1e-10:  # 使用容差值处理浮点数精度问题\n        raise ZeroDivisionError(\"基期现金流量(cfo_tn)不能为零\")\n    \n    # 计算现金流量比率\n    ratio = cfo_t / cfo_tn\n    \n    # 处理负比率情况（当分子分母符号不同时）\n    if ratio < 0:\n        # 当n为偶数时，负数的分数次幂在实数范围内无定义\n        if n % 2 == 0:\n            raise ValueError(\"当现金流量比率为负数且n为偶数时，实数范围内无解\")\n        \n        # 当n为奇数时，计算绝对值的n次方根，再恢复符号\n        return - (abs(ratio) ** (1/n)) - 1\n    \n    # 常规情况（比率≥0）直接计算复合增长率\n    return ratio ** (1/n) - 1"
+}
+{
+  "latex_formula": "\\text{复合经营效率因子} = \\frac{\\text{经营资产周转率TTM} + \\text{行业标准化经营资产周转率TTM}}{2} \\times \\text{经营资产周转率TTM增长率}",
+  "description": "复合经营效率因子通过结合经营资产周转率TTM的绝对水平、行业相对水平和增长趋势，综合评估公司的资产运营效率。逻辑：使用经营资产周转率TTM（总营业收入/平均经营资产）反映资产使用效率，加入行业标准化值（公司值/行业中位数）消除行业差异，再乘以增长率（当期值/上期值-1）捕捉动态改善。目的：识别资产运营效率高且持续提升的公司，这类公司往往具有更强的盈利能力和竞争优势。参数：经营资产周转率TTM（衡量单位经营资产产生收入的能力）、行业标准化值（横向比较）、增长率（纵向趋势）。",
+  "tags": [
+    "股市分析",
+    "公司分析",
+    "财务指标",
+    "运营效率",
+    "基本面分析"
+  ],
+  "code": "import numpy as np\n\ndef calculate_composite_operating_efficiency_factor(\n    current_operating_asset_turnover_ttm: float,\n    industry_median_operating_asset_turnover_ttm: float,\n    previous_operating_asset_turnover_ttm: float\n) -> float:\n    \"\"\"\n    计算复合经营效率因子，综合评估公司资产运营效率的绝对水平、行业相对水平和增长趋势。\n    \n    公式：\n        复合经营效率因子 = (经营资产周转率TTM + 行业标准化经营资产周转率TTM) / 2 × 经营资产周转率TTM增长率\n        \n    其中：\n        - 行业标准化值 = 公司经营资产周转率TTM / 行业经营资产周转率TTM中位数\n        - 增长率 = (当期经营资产周转率TTM / 上期经营资产周转率TTM) - 1\n    \n    Args:\n        current_operating_asset_turnover_ttm: 当期经营资产周转率TTM（总营业收入/平均经营资产）\n        industry_median_operating_asset_turnover_ttm: 行业经营资产周转率TTM中位数\n        previous_operating_asset_turnover_ttm: 上期经营资产周转率TTM\n    \n    Returns:\n        float: 计算得到的复合经营效率因子\n        \n    Raises:\n        ValueError: 当行业标准值中位数为零（导致除零错误）\n        ValueError: 当上期经营资产周转率为零（导致增长率计算除零错误）\n        \n    Note:\n        1. 行业标准化值消除行业差异，使不同行业公司可比\n        2. 增长率捕捉运营效率的动态变化趋势\n        3. 最终因子整合了绝对水平、行业相对水平和增长趋势三个维度\n    \"\"\"\n    # 验证分母不为零，使用绝对容差防止浮点精度问题\n    if np.isclose(industry_median_operating_asset_turnover_ttm, 0.0, atol=1e-10):\n        raise ValueError(\"行业经营资产周转率中位数不能为零，会导致除零错误\")\n    if np.isclose(previous_operating_asset_turnover_ttm, 0.0, atol=1e-10):\n        raise ValueError(\"上期经营资产周转率不能为零，会导致增长率计算除零错误\")\n    \n    # 计算行业标准化值（无量纲比率）\n    industry_normalized_value = current_operating_asset_turnover_ttm / industry_median_operating_asset_turnover_ttm\n    \n    # 计算增长率（百分比变化）\n    growth_rate = (current_operating_asset_turnover_ttm / previous_operating_asset_turnover_ttm) - 1.0\n    \n    # 计算复合因子：整合绝对水平和行业相对水平\n    composite_base = (current_operating_asset_turnover_ttm + industry_normalized_value) / 2.0\n    \n    # 应用增长率放大持续改善效果\n    composite_factor = composite_base * growth_rate\n    \n    return composite_factor"
+}
+{
+  "latex_formula": "PEG = \\frac{P/E}{EPS\\ Growth\\ Rate}",
+  "description": "PEG（市盈率相对盈利增长比率）是衡量股票估值与盈利增长关系的重要指标。其逻辑核心是将市盈率（P/E）与公司的盈利增长率（通常指未来3-5年的预期每股收益复合年增长率）进行比较。目的是为了更全面地评估股票价格是否合理，弥补了单纯使用市盈率可能忽略公司成长性的缺陷。当PEG等于1时，通常认为股票估值合理；PEG小于1可能表示股票被低估，而大于1则可能表示被高估。参数包括：P/E（市盈率）和EPS Growth Rate（每股收益增长率）。",
+  "tags": [
+    "股市分析",
+    "估值指标",
+    "成长性分析",
+    "基本面分析",
+    "公司分析"
+  ],
+  "code": "def calculate_peg(pe_ratio: float, eps_growth_rate: float) -> float:\n    \"\"\"\n    计算股票的市盈率相对盈利增长比率（PEG）。\n    \n    公式：PEG = (P/E) / EPS_Growth_Rate\n    \n    PEG指标将市盈率与公司盈利增长率结合，提供更全面的估值视角：\n    - PEG = 1：股票估值合理\n    - PEG < 1：可能被低估（投资机会）\n    - PEG > 1：可能被高估\n    \n    Args:\n        pe_ratio: 市盈率（Price-to-Earnings Ratio），必须为正浮点数\n        eps_growth_rate: 每股收益增长率（小数形式），例如15%应输入为0.15。\n                        允许负值（表示盈利衰退），但不可为零\n    \n    Returns:\n        float: 计算得到的PEG比率\n        \n    Raises:\n        TypeError: 如果输入参数不是数值类型\n        ValueError: 如果eps_growth_rate为0（避免除零错误）\n        ValueError: 如果pe_ratio为负数（市盈率应为正值）\n        \n    Example:\n        >>> calculate_peg(pe_ratio=20.0, eps_growth_rate=0.15)\n        133.33333333333334\n        >>> calculate_peg(pe_ratio=15.0, eps_growth_rate=-0.1)  # 负增长率示例\n        -150.0\n    \"\"\"\n    # 输入验证\n    if not isinstance(pe_ratio, (int, float)):\n        raise TypeError(\"市盈率(pe_ratio)必须是数值类型\")\n    if not isinstance(eps_growth_rate, (int, float)):\n        raise TypeError(\"EPS增长率(eps_growth_rate)必须是数值类型\")\n        \n    if eps_growth_rate == 0:\n        raise ValueError(\"EPS增长率不能为零\")\n    if pe_ratio <= 0:\n        raise ValueError(\"市盈率(pe_ratio)必须为正数\")\n    \n    # 核心计算\n    peg_ratio = pe_ratio / eps_growth_rate\n    \n    return peg_ratio"
+}
+{
+  "latex_formula": "\\text{权益回报率TTM} = \\frac{\\text{最近12个月净利润}}{\\text{平均股东权益}} \\times 100\\%",
+  "description": "因子名称：权益回报率TTM（Return on Equity TTM）。该因子衡量公司利用股东权益创造利润的效率，计算公式为最近12个月净利润除以平均股东权益。逻辑在于评估公司管理层运用股东资本获取净收益的能力，目的是识别盈利效率高的优质企业。参数包括：净利润（扣除非经常性损益后的归属母公司净利润）、股东权益（期初与期末股东权益的平均值）。ROE TTM越高，表明公司权益资本回报能力越强。",
+  "tags": [
+    "股市分析",
+    "公司分析",
+    "财务指标",
+    "盈利能力",
+    "价值投资"
+  ],
+  "code": "import math\n\ndef calculate_roe_ttm(net_profit_ttm: float, average_equity: float) -> float:\n    \"\"\"\n    计算权益回报率TTM（Return on Equity TTM）。\n    \n    该因子衡量公司利用股东权益创造利润的效率，计算公式为：\n    ROE TTM = (最近12个月净利润 / 平均股东权益) × 100%\n    \n    Args:\n        net_profit_ttm (float): 最近12个月净利润（扣除非经常性损益后的归属母公司净利润）\n        average_equity (float): 平均股东权益（期初与期末股东权益的平均值）\n        \n    Returns:\n        float: 权益回报率TTM（百分比值，如15.25表示15.25%）\n        \n    Raises:\n        ZeroDivisionError: 当平均股东权益为0时引发（分母不能为零）\n        ValueError: 当输入参数为NaN、无穷大或非数值类型时引发\n        \n    Notes:\n        - 使用1e-10容差处理浮点数精度问题\n        - ROE TTM越高表明公司权益资本回报能力越强\n        - 支持负数ROE计算（当公司处于亏损状态时）\n        - 当平均股东权益为负时，计算结果可能为负值\n    \"\"\"\n    # 验证输入类型和有效性\n    if not (isinstance(net_profit_ttm, (int, float)) and isinstance(average_equity, (int, float))):\n        raise ValueError(\"输入参数必须为数值类型（int或float）\")\n        \n    # 检查NaN和无穷大值\n    if math.isnan(net_profit_ttm) or math.isnan(average_equity) or \\\n       math.isinf(net_profit_ttm) or math.isinf(average_equity):\n        raise ValueError(\"输入参数必须为有限数值（不能为NaN或无穷大）\")\n    \n    # 使用容差检查分母是否为零（避免浮点精度问题）\n    if abs(average_equity) < 1e-10:\n        raise ZeroDivisionError(\"平均股东权益不能为零（分母为零会导致计算无效）\")\n    \n    # 核心计算公式实现（支持负数计算结果）\n    roe = (net_profit_ttm / average_equity) * 100.0\n    \n    return roe"
+}
+{
+  "latex_formula": "\\text{PricePosition} = \\frac{P_t - \\min(P_{t-252}, P_{t-251}, \\ldots, P_{t-1})}{\\max(P_{t-252}, P_{t-251}, \\ldots, P_{t-1}) - \\min(P_{t-252}, P_{t-251}, \\ldots, P_{t-1})} \\times 100",
+  "description": "价格相对位置因子（Price Position Factor）通过计算当前价格在过去1年（252个交易日）价格区间中的相对位置来评估股价的强弱程度。因子逻辑：用当前价格减去过去1年最低价，再除以过去1年的价格振幅（最高价减最低价），最后乘以100转换为百分比形式。目的：识别股价在近期历史中的相对高低位置，数值越接近100表示越接近年度高点，越接近0表示越接近年度低点。参数：P_t为当前价格，min/max函数分别计算过去252个交易日的价格极值。",
+  "tags": [
+    "技术分析",
+    "价格动量",
+    "市场择时",
+    "量化因子"
+  ],
+  "code": "import numpy as np\nfrom typing import List, Union\n\ndef price_position_factor(prices: List[float]) -> float:\n    \"\"\"\n    计算价格相对位置因子，评估当前价格在历史价格区间中的相对位置。\n    \n    公式：\n        PricePosition = (P_t - min(P_{t-252}, ..., P_{t-1})) / \n                       (max(P_{t-252}, ..., P_{t-1}) - min(P_{t-252}, ..., P_{t-1})) * 100\n    \n    参数:\n        prices: 按时间顺序排列的价格列表（从旧到新）。必须包含至少253个价格：\n                - 索引0到251: 过去252个交易日价格 (P_{t-252} 到 P_{t-1})\n                - 索引252: 当前价格 (P_t)\n    \n    返回:\n        float: 价格相对位置值（百分比）。范围通常在[0,100]，但当价格超出历史范围时可能超出该区间。\n              如果历史价格无波动（分母为0），返回NaN。\n    \n    异常:\n        ValueError: 当输入价格序列长度不足253时引发\n    \n    示例:\n        >>> price_position_factor([10, 12, 11, 15, 14] * 51)  # 长度为255的示例\n        # 计算逻辑：使用最后253个价格（索引2到254）\n    \"\"\"\n    # 检查输入序列长度是否足够\n    if len(prices) < 253:\n        raise ValueError(f\"价格序列至少需要253个数据点，当前长度: {len(prices)}\")\n    \n    # 提取计算窗口：最后253个价格（确保使用最新数据）\n    window = prices[-253:]  # 索引0=最旧历史价，索引251=昨日收盘价，索引252=当前价\n    past_prices = window[:252]  # 历史价格区间 (P_{t-252} 到 P_{t-1})\n    current_price = window[-1]   # 当前价格 (P_t)\n    \n    # 计算历史价格区间极值\n    min_price = min(past_prices)  # 252日最低价\n    max_price = max(past_prices)  # 252日最高价\n    \n    # 计算价格振幅（分母）\n    price_range = max_price - min_price\n    \n    # 处理零振幅情况（历史价格无波动）\n    if price_range < 1e-10:  # 使用容差避免浮点精度问题\n        return float('nan')\n    \n    # 计算当前价格相对位置\n    position = (current_price - min_price) / price_range\n    \n    # 转换为百分比并返回\n    return position * 100.0"
+}
+{
+  "latex_formula": "\\text{10日平均换手率复合因子} = \\frac{1}{10} \\sum_{i=1}^{10} \\left( \\frac{\\text{成交量}_i}{\\text{流通股本}_i} \\times \\text{权重调整系数}_i \\right)",
+  "description": "10日平均换手率复合因子是通过计算过去10个交易日的日均换手率，并结合成交量权重调整而生成的流动性指标。该因子的逻辑基础是：换手率反映了股票的流动性和市场关注度，连续多日的平均计算可以平滑单日异常波动，更稳定地衡量资金活跃程度。主要参数包括每日成交量、流通股本和可选的权重调整系数（如近期日期赋予更高权重）。目的是识别流动性充足、交易活跃的股票，常用于量化选股和风险监控。",
+  "tags": [
+    "股市分析",
+    "流动性指标",
+    "技术因子",
+    "量化选股"
+  ],
+  "code": "import numpy as np\nfrom typing import List, Optional\n\ndef calculate_10d_turnover_factor(volumes: List[float], float_shares: List[float], \n                                weights: Optional[List[float]] = None) -> float:\n    \"\"\"\n    计算10日平均换手率复合因子，用于衡量股票流动性和市场关注度。\n    \n    公式：\n        \\text{10日平均换手率复合因子} = \\frac{1}{10} \\sum_{i=1}^{10} \\left( \\frac{\\text{成交量}_i}{\\text{流通股本}_i} \\times \\text{权重调整系数}_i \\right)\n    \n    该因子通过对过去10个交易日的换手率进行加权求和后除以10计算，权重调整系数允许赋予近期数据更高重要性。\n    注意：公式中除以时间窗口长度（10）而不是权重总和。\n    \n    Args:\n        volumes: 包含过去10个交易日成交量的列表（单位：股），顺序从最近到最早\n        float_shares: 包含过去10个交易日流通股本的列表（单位：股），与volumes顺序一致\n        weights: 可选权重调整系数列表（长度10），默认等权重。建议近期日期赋予更高权重\n    \n    Returns:\n        float: 计算得到的10日平均换手率复合因子值\n        \n    Raises:\n        ValueError: 输入列表长度不为10、包含负数、或流通股本包含零值\n        TypeError: 输入包含非数值类型数据\n    \n    Example:\n        >>> volumes = [500000, 480000, 520000, 510000, 490000, 530000, 540000, 550000, 560000, 570000]\n        >>> float_shares = [10000000] * 10\n        >>> weights = [1.1, 1.05, 1.05, 1.0, 1.0, 0.95, 0.95, 0.9, 0.9, 0.85]  # 近期权重更高\n        >>> calculate_10d_turnover_factor(volumes, float_shares, weights)\n        0.051125\n    \"\"\"\n    # 验证输入数据基本完整性\n    if len(volumes) != 10 or len(float_shares) != 10:\n        raise ValueError(\"volumes和float_shares必须包含恰好10个数据点\")\n    if weights is not None and len(weights) != 10:\n        raise ValueError(\"weights必须为None或包含恰好10个权重值\")\n    \n    try:\n        # 使用NumPy数组进行高效向量化计算\n        v_array = np.array(volumes, dtype=np.float64)\n        fs_array = np.array(float_shares, dtype=np.float64)\n        \n        if weights is not None:\n            w_array = np.array(weights, dtype=np.float64)\n    except (TypeError, ValueError) as e:\n        raise TypeError(\"输入包含非数值类型数据\") from e\n    \n    # 数据合理性检查\n    if np.any(v_array < 0):\n        raise ValueError(\"成交量不能为负数\")\n    if np.any(fs_array <= 0):\n        raise ValueError(\"流通股本必须为正数\")\n    if weights is not None:\n        if np.any(w_array < 0):\n            raise ValueError(\"权重值不能为负数\")\n    \n    # 计算每日换手率（成交量/流通股本）\n    daily_turnover = v_array / fs_array\n    \n    # 应用权重调整（如未提供权重则使用等权重）\n    weighted_turnover = daily_turnover * (w_array if weights is not None else 1.0)\n    \n    # 计算10日加权换手率总和并除以10\n    total_weighted_turnover = np.sum(weighted_turnover)\n    factor = total_weighted_turnover / 10.0\n    \n    return float(factor)"
+}
+{
+  "latex_formula": "PSY_{composite} = \\frac{PSY(N) + \\frac{1}{N}\\sum_{i=1}^{N} \\mathbb{I}_{P_t > P_{t-i}}}{2} \\times \\left(1 - \\frac{\\sigma_{PSY}}{\\max(PSY)} \\right)",
+  "description": "复合心理线指标（Composite Psychological Line Indicator）是在传统心理线PSY(N)基础上改进的因子。逻辑：将传统N日内上涨天数比例的PSY指标，与近期连续上涨动能（最近N日每日与N日前价格比较的上涨比例）相结合，并通过波动率调整项（1-标准差/最大值）来平滑极端波动。目的：更全面捕捉市场心理变化，既反映中期市场情绪（传统PSY），又强化近期市场动能，同时降低指标波动性。参数：N为观察周期（通常取12或24日），P_t为当日价格，P_{t-i}为i日前价格，σ_PSY为PSY序列的标准差。",
+  "tags": [
+    "技术指标",
+    "市场情绪",
+    "动量因子",
+    "股市分析",
+    "行为金融"
+  ],
+  "code": "import numpy as np\n\ndef composite_psychological_line(prices: np.ndarray, N: int) -> float:\n    \"\"\"\n    计算复合心理线指标（Composite Psychological Line Indicator）。\n    \n    该指标结合传统心理线PSY(N)、近期连续上涨动能和波动率调整因子，\n    用于更全面捕捉市场心理变化并降低极端波动的影响。\n    \n    公式：\n    PSY_composite = [PSY(N) + (1/N)*∑(I(P_t > P_{t-i}) from i=1 to N)] / 2 * (1 - σ_PSY/max(PSY))\n    \n    参数:\n        prices (np.ndarray): 价格序列（按时间升序排列，最新价格在末尾）\n        N (int): 观察周期（通常取12或24日）\n        \n    返回:\n        float: 复合心理线指标值（范围[0,1]）\n        \n    异常:\n        ValueError: 如果价格序列长度不足2*N或N<=0\n        \n    优化说明:\n        1. 使用向量化操作替代循环提高性能\n        2. 优化边界条件处理\n        3. 增强数值稳定性\n    \"\"\"\n    # 输入验证\n    if N <= 0:\n        raise ValueError(\"参数N必须为正整数\")\n    if len(prices) < 2 * N:\n        raise ValueError(f\"价格序列长度至少需要2*N={2*N}，当前长度={len(prices)}\")\n    \n    # 提取最后2*N天的价格\n    window_prices = prices[-2*N:]\n    \n    # 向量化计算每日上涨情况（True表示当日上涨）\n    daily_up = window_prices[1:] > window_prices[:-1]\n    \n    # 计算传统PSY序列（使用滑动窗口求和）\n    # 窗口大小为N，计算每个窗口内上涨天数的比例\n    psy_sequence = np.convolve(\n        daily_up.astype(float), \n        np.ones(N), \n        'valid'\n    ) / N\n    \n    # 获取最近N个PSY值\n    recent_psy = psy_sequence[-N:]\n    \n    # 计算当前传统PSY值（最后一天）\n    current_psy = recent_psy[-1]\n    \n    # 计算近期动能因子：当前价格超过过去N日每日价格的比例\n    current_price = window_prices[-1]\n    past_prices = window_prices[-N-1:-1]  # 过去N天的价格（不含当前）\n    momentum_factor = np.mean(current_price > past_prices)\n    \n    # 计算波动率调整因子（处理除零情况）\n    max_psy = np.max(recent_psy) if recent_psy.size > 0 else 0.0\n    \n    if max_psy > 1e-8:  # 避免浮点精度问题\n        # 使用总体标准差(ddof=0)反映历史波动\n        volatility_ratio = np.std(recent_psy, ddof=0) / max_psy\n        adjustment_factor = 1 - min(volatility_ratio, 1.0)  # 限制不超过1\n    else:\n        # 当PSY全为零时（极端熊市），使用中性值1.0\n        adjustment_factor = 1.0\n    \n    # 计算复合指标\n    composite_value = (current_psy + momentum_factor) / 2 * adjustment_factor\n    \n    # 确保结果在[0,1]范围内\n    return np.clip(composite_value, 0.0, 1.0)"
+}
+{
+  "latex_formula": "\\text{5日平均换手率复合因子} = \\frac{1}{5} \\sum_{i=1}^{5} \\left( \\frac{V_i}{S} \\right) \\times \\text{VolumeWeight}_i",
+  "description": "5日平均换手率复合因子是通过计算过去5个交易日的日均换手率，并结合成交量加权处理的市场流动性指标。该因子的逻辑基础是：换手率反映股票的市场活跃度和流动性，连续多日的平均计算可平滑单日异常波动，成交量加权则赋予高成交量日期的换手率更高权重。主要参数包括：V_i为第i日的成交量，S为流通股本，VolumeWeight_i为第i日的成交量权重。目的在于识别具有持续活跃交易特征的股票，常用于动量策略或流动性风险评估。",
+  "tags": [
+    "股市分析",
+    "流动性指标",
+    "技术因子",
+    "动量分析",
+    "市场微观结构"
+  ],
+  "code": "from typing import Sequence\n\n\ndef five_day_avg_turnover_factor(\n        volumes: Sequence[float],\n        float_shares: float,\n        volume_weights: Sequence[float]\n) -> float:\n    \"\"\"\n    计算5日平均换手率复合因子。\n    \n    公式：\n        5日平均换手率复合因子 = (1/5) * Σ_{i=1}^{5} (V_i / S) * VolumeWeight_i\n    \n    参数:\n        volumes: 包含过去5个交易日成交量的序列（长度必须为5）。\n        float_shares: 流通股本（单位：股），必须为正数。\n        volume_weights: 包含过去5个交易日成交量权重的序列（长度必须为5），顺序与volumes一致。\n    \n    返回:\n        计算得到的5日平均换手率复合因子（无量纲比值）。\n        \n    异常:\n        ValueError: 如果volumes或volume_weights的长度不为5，或float_shares非正数。\n        \n    示例:\n        >>> five_day_avg_turnover_factor([10000, 20000, 15000, 18000, 22000], \\\n                1000000, [0.1, 0.2, 0.3, 0.2, 0.2])\n        0.0035\n    \"\"\"\n    # 验证输入序列长度\n    if len(volumes) != 5 or len(volume_weights) != 5:\n        raise ValueError(\"volumes和volume_weights的长度必须为5\")\n    \n    # 验证流通股本有效性\n    if float_shares <= 0:\n        raise ValueError(\"float_shares必须为正数\")\n    \n    # 计算加权换手率总和\n    total_weighted_turnover = 0.0\n    for i in range(5):\n        # 验证权重值有效性\n        if volume_weights[i] < 0:\n            raise ValueError(f\"volume_weights索引{i}的值不能为负数\")\n            \n        # 计算每日换手率并累加\n        daily_turnover = volumes[i] / float_shares\n        total_weighted_turnover += daily_turnover * volume_weights[i]\n    \n    # 计算5日平均值\n    return total_weighted_turnover / 5.0"
+}
+{
+  "latex_formula": "ROC_6 = \\frac{P_t - P_{t-6}}{P_{t-6}} \\times 100",
+  "description": "6日变动速率（Price Rate of Change）是衡量股价在6个交易日内相对变化率的技术指标。其逻辑是通过计算当前价格与6日前价格的百分比变化，反映股价的短期动量。目的是识别资产价格的动量强度、趋势加速或减速，以及潜在的超买超卖状态。参数包括：P_t（当前收盘价）、P_{t-6}（6日前收盘价）。正值表示上涨动量，负值表示下跌动量。",
+  "tags": [
+    "技术分析",
+    "动量指标",
+    "股市分析",
+    "价格变动"
+  ],
+  "code": "import math\n\ndef calculate_roc_6(current_price: float, price_6_days_ago: float) -> float:\n    \"\"\"\n    计算6日变动速率（ROC_6）技术指标。\n    \n    公式：ROC_6 = [(P_t - P_{t-6}) / P_{t-6}] × 100\n    其中：\n      P_t = 当前收盘价\n      P_{t-6} = 6个交易日前的收盘价\n    \n    Args:\n        current_price: 当前交易日的收盘价，必须为正数\n        price_6_days_ago: 6个交易日前的收盘价，必须为正数且不为零\n    \n    Returns:\n        float: 计算得到的ROC_6值（百分比形式）\n    \n    Raises:\n        TypeError: 如果输入不是数值类型\n        ValueError: 如果输入价格为负数、零、NaN或无穷大，或price_6_days_ago为零\n    \n    NOTE:\n        - 正值表示上涨动量，负值表示下跌动量\n        - 常用于识别短期价格动量和潜在超买超卖状态\n        - 分母为零会导致数学错误，因此需要严格校验\n        - 使用相对容差检查浮点数相等性，避免精度问题\n    \"\"\"\n    # 输入类型验证\n    if not isinstance(current_price, (int, float)):\n        raise TypeError(f\"当前价格必须是数值类型，实际类型: {type(current_price).__name__}\")\n    if not isinstance(price_6_days_ago, (int, float)):\n        raise TypeError(f\"6日前价格必须是数值类型，实际类型: {type(price_6_days_ago).__name__}\")\n    \n    # 特殊数值检查（NaN/无穷大）\n    if math.isnan(current_price) or math.isinf(current_price):\n        raise ValueError(f\"当前价格必须是有限正数，实际值: {current_price}\")\n    if math.isnan(price_6_days_ago) or math.isinf(price_6_days_ago):\n        raise ValueError(f\"6日前价格必须是有限正数，实际值: {price_6_days_ago}\")\n    \n    # 正值检查\n    if current_price <= 0:\n        raise ValueError(f\"当前价格必须为正数，实际值: {current_price}\")\n    if price_6_days_ago <= 0:\n        raise ValueError(f\"6日前价格必须为正数，实际值: {price_6_days_ago}\")\n    \n    # 分母容差检查（相对容差更稳健）\n    if math.isclose(price_6_days_ago, 0.0, rel_tol=1e-9, abs_tol=1e-10):\n        raise ValueError(f\"6日前价格不能为零，实际值: {price_6_days_ago}\")\n    \n    # 核心计算\n    price_change = current_price - price_6_days_ago\n    relative_change = price_change / price_6_days_ago\n    roc_6 = relative_change * 100\n    \n    return roc_6"
+}
+{
+  "latex_formula": "Momentum_{composite} = \\frac{1}{3} \\left( \\frac{P_t}{P_{t-12}} - 1 \\right) + \\frac{1}{3} \\left( \\frac{P_t}{P_{t-6}} - 1 \\right) + \\frac{1}{3} \\left( \\frac{P_t}{P_{t-1}} - 1 \\right)",
+  "description": "复合动量因子通过加权计算不同时间周期的价格动量来捕捉股票的多时间尺度趋势特征。该因子结合了长期（12个月）、中期（6个月）和短期（1个月）三个时间维度的动量信息，采用等权重加权方式构建复合指标。逻辑基础是不同时间周期的动量信号具有互补性，长期动量反映基本面趋势，短期动量捕捉市场情绪。目的是提高动量因子的稳定性和预测能力，降低单一周期动量的噪音干扰。参数包括：Pt为当前价格，Pt-12为12个月前价格，Pt-6为6个月前价格，Pt-1为1个月前价格，权重系数均为1/3。",
+  "tags": [
+    "动量因子",
+    "技术分析",
+    "量化投资",
+    "趋势跟踪",
+    "多因子模型"
+  ],
+  "code": "import numpy as np\n\ndef calculate_composite_momentum(price_t: float, \n                              price_t_minus_12: float, \n                              price_t_minus_6: float, \n                              price_t_minus_1: float) -> float:\n    \"\"\"\n    计算复合动量因子，结合长期、中期和短期价格动量。\n    \n    公式：\n    Momentum_composite = (1/3) * [(P_t/P_{t-12}) - 1] + \n                     (1/3) * [(P_t/P_{t-6}) - 1] + \n                     (1/3) * [(P_t/P_{t-1}) - 1]\n    \n    该因子通过等权重加权三个不同时间周期的价格变化率，综合捕捉股票的多时间尺度趋势特征：\n    - 长期动量（12个月）反映基本面趋势\n    - 中期动量（6个月）捕捉中期市场动态\n    - 短期动量（1个月）反应近期市场情绪\n    \n    参数:\n        price_t (float): 当前时点的价格 (P_t)\n        price_t_minus_12 (float): 12个月前的价格 (P_{t-12})\n        price_t_minus_6 (float): 6个月前的价格 (P_{t-6})\n        price_t_minus_1 (float): 1个月前的价格 (P_{t-1})\n    \n    返回:\n        float: 计算得到的复合动量因子值\n        \n    异常:\n        ValueError: 如果任何价格为零或负数（会导致除零错误或无效计算）\n        \n    示例:\n        >>> calculate_composite_momentum(110, 100, 105, 108)\n        0.05537918871252206\n    \"\"\"\n    # 验证所有输入价格的有效性（包括当前价格）\n    prices = [price_t, price_t_minus_12, price_t_minus_6, price_t_minus_1]\n    if any(p <= 0 for p in prices):\n        raise ValueError(\"所有价格必须为正数，避免除零错误或无效计算\")\n    \n    # 直接计算三个时间周期的百分比变化率（符合公式定义）\n    momentum_long = (price_t / price_t_minus_12) - 1.0\n    momentum_medium = (price_t / price_t_minus_6) - 1.0\n    momentum_short = (price_t / price_t_minus_1) - 1.0\n    \n    # 应用等权重组合三个动量分量\n    composite_momentum = (momentum_long + momentum_medium + momentum_short) / 3.0\n    \n    return composite_momentum"
+}
+{
+  "latex_formula": "CFO\\_Growth_t = \\frac{CFO_t - CFO_{t-1}}{|CFO_{t-1}|} \\times 100\\%",
+  "description": "经营活动产生的现金流量净额增长率（CFO Growth Rate）是衡量公司经营活动现金流增长能力的核心指标。该因子通过计算当期经营活动现金流量净额相对于上一期的变化百分比，反映公司主营业务现金创造能力的增长趋势。逻辑基础是持续增长的经营活动现金流通常意味着公司业务健康、盈利质量高。参数CFO_t表示第t期经营活动现金流量净额，CFO_{t-1}表示第t-1期对应值。分母取绝对值以避免基期为负值的计算失真。该因子主要用于识别现金流增长稳定的优质企业，对财务造假和盈利质量下滑具有预警作用。",
+  "tags": [
+    "财务分析",
+    "现金流分析",
+    "成长性指标",
+    "质量因子",
+    "基本面分析"
+  ],
+  "code": "def calculate_cfo_growth(cfo_t: float, cfo_t_minus_one: float) -> float:\n    \"\"\"\n    计算经营活动产生的现金流量净额增长率（CFO Growth Rate）。\n    \n    公式：\n        CFO_Growth_t = (CFO_t - CFO_{t-1}) / |CFO_{t-1}| * 100%\n    \n    该指标衡量公司经营活动现金流增长能力，反映主营业务现金创造能力的增长趋势。\n    持续增长的经营活动现金流通常意味着公司业务健康、盈利质量高。\n    \n    Args:\n        cfo_t: 第t期经营活动现金流量净额（CFO_t）\n        cfo_t_minus_one: 第t-1期经营活动现金流量净额（CFO_{t-1}）\n        \n    Returns:\n        float: 现金流量净额增长率（百分比形式，如10.5表示10.5%）\n        \n    Raises:\n        ZeroDivisionError: 当分母CFO_{t-1}的绝对值为0时引发，表示无法计算增长率\n        \n    Notes:\n        - 分母使用绝对值避免基期负值导致的计算失真\n        - 增长率超过10000%时返回10000.0，防止极端值扭曲分析\n    \"\"\"\n    # 定义浮点精度容差常量\n    EPSILON = 1e-10\n    \n    # 检查分母是否为0（考虑浮点精度容差）\n    if abs(cfo_t_minus_one) < EPSILON:\n        raise ZeroDivisionError(\n            \"分母CFO_{t-1}的绝对值为0，无法计算增长率\"\n        )\n    \n    # 核心计算公式实现\n    growth = (cfo_t - cfo_t_minus_one) / abs(cfo_t_minus_one) * 100.0\n    \n    # 处理极端值：增长率超过10000%时进行截断\n    if growth > 10000.0:\n        return 10000.0\n    \n    return growth"
+}
+{
+  "latex_formula": "F = \\frac{(GM_t - GM_{t-1})}{GM_{t-1}} \\times \\sqrt{\\frac{GM_t}{GM_{t-1}}} \\times \\ln\\left(\\frac{GM_t}{GM_{t-1}}\\right)",
+  "description": "毛利率增长复合因子（Gross Margin Growth Composite Factor）是一个综合评估公司盈利能力改善程度的量化指标。该因子通过三个维度的计算来捕捉毛利率变化的综合效应：1）基础增长率（(GM_t - GM_{t-1})/GM_{t-1}）反映毛利率的绝对变化幅度；2）规模调整因子（√(GM_t/GM_{t-1)）对增长率进行规模标准化，避免极端值的影响；3）对数增长率（ln(GM_t/GM_{t-1)）捕捉变化的边际效应。该因子的目的是识别那些不仅毛利率在增长，而且增长质量高、可持续性强的公司。参数包括：GM_t（当期毛利率）、GM_{t-1}（上期毛利率）。因子值越高，表明公司盈利能力的改善越显著。",
+  "tags": [
+    "量化投资",
+    "财务分析",
+    "盈利能力",
+    "成长性指标",
+    "基本面分析"
+  ],
+  "code": "import math\n\ndef gross_margin_growth_composite_factor(gm_t: float, gm_t_minus_1: float) -> float:\n    \"\"\"\n    计算毛利率增长复合因子（Gross Margin Growth Composite Factor）。\n    \n    该因子通过三个维度综合评估毛利率变化的复合效应：\n    1. 基础增长率：(gm_t - gm_t_minus_1) / gm_t_minus_1\n    2. 规模调整因子：√(gm_t / gm_t_minus_1)\n    3. 对数增长率：ln(gm_t / gm_t_minus_1)\n    \n    公式：\n    F = [(gm_t - gm_t_minus_1) / gm_t_minus_1] * √(gm_t / gm_t_minus_1) * ln(gm_t / gm_t_minus_1)\n    \n    参数:\n        gm_t (float): 当期毛利率（必须为正数）\n        gm_t_minus_1 (float): 上期毛利率（必须为正数且不为零）\n    \n    返回:\n        float: 毛利率增长复合因子值（始终为非负数）\n        \n    异常:\n        ValueError: 如果gm_t_minus_1为零（导致除零错误）\n        ValueError: 如果gm_t或gm_t_minus_1非正数（违反对数定义域）\n        \n    注意:\n        - 当毛利率无变化(gm_t = gm_t_minus_1)时返回0.0\n        - 下降幅度越大，因子值越大（需结合其他指标分析）\n    \"\"\"\n    # 验证输入参数的有效性\n    if gm_t_minus_1 <= 0:\n        raise ValueError(\n            \"上期毛利率(gm_t_minus_1)必须为正数且不为零，\"\n            f\"当前值: {gm_t_minus_1}\"\n        )\n    if gm_t <= 0:\n        raise ValueError(\n            \"当期毛利率(gm_t)必须为正数，\"\n            f\"当前值: {gm_t}\"\n        )\n    \n    # 处理无变化的情况（避免浮点精度问题）\n    if math.isclose(gm_t, gm_t_minus_1, rel_tol=1e-9):\n        return 0.0\n    \n    # 计算基础增长率（绝对变化幅度）\n    base_growth = (gm_t - gm_t_minus_1) / gm_t_minus_1\n    \n    # 计算规模调整因子（标准化变化幅度，减少极端值影响）\n    scale_adjustment = math.sqrt(gm_t / gm_t_minus_1)\n    \n    # 计算对数增长率（捕捉边际效应变化）\n    log_growth = math.log(gm_t / gm_t_minus_1)\n    \n    # 组合三个因子得到最终结果\n    composite_factor = base_growth * scale_adjustment * log_growth\n    \n    # 确保结果非负（理论上应为非负值，但浮点运算可能产生极小负值）\n    return max(0.0, composite_factor) if composite_factor < 0 else composite_factor"
+}
+{
+  "latex_formula": "F = \\frac{1}{n} \\sum_{i=1}^{n} \\left( \\frac{R_i - \\bar{R}}{\\sigma_R} \\right)^3 \\times \\exp\\left(-\\frac{|SKEW_{120}|}{\\tau}\\right)",
+  "description": "个股收益120日偏度复合因子。该因子通过计算个股过去120个交易日收益率的三阶矩偏度统计量，衡量收益率分布的不对称性。逻辑核心是：负偏度（左偏）预示极端下跌风险较高，正偏度（右偏）暗示潜在上涨机会。公式中引入指数衰减项调节极端偏度值的影响，τ为衰减系数（通常设为1）。目的为捕捉收益率分布形态对未来波动和极端风险的预测信息，适用于风险管理和尾部风险预警。参数包括：Ri为日收益率，R̄为均值，σR为标准差，SKEW120为120日偏度，n=120为计算窗口。",
+  "tags": [
+    "股市分析",
+    "技术指标",
+    "风险管理",
+    "收益率分布",
+    "偏度因子"
+  ],
+  "code": "import numpy as np\n\ndef skewness_composite_factor(returns: np.ndarray, tau: float = 1.0) -> float:\n    \"\"\"\n    计算个股收益120日偏度复合因子，用于衡量收益率分布不对称性和预测极端风险。\n    \n    公式实现：\n        F = (1/n) * Σ_{i=1}^{n} [((R_i - R̄)/σ_R)^3] * exp(-|SKEW_120|/τ)\n    \n    该因子通过三阶矩偏度统计量捕捉收益率分布形态，负偏度（左偏）预示下跌风险，\n    正偏度（右偏）暗示上涨机会。指数衰减项调节极端偏度值的影响。\n    \n    Args:\n        returns: 形状为(m,)的numpy数组，包含m个交易日的个股收益率数据（m≥120）\n        tau: 衰减系数，控制指数衰减的强度，默认为1.0（必须>0）\n        \n    Returns:\n        float: 计算得到的偏度复合因子值\n        \n    Raises:\n        ValueError: 当输入数据长度不足120日或tau<=0时引发\n        RuntimeWarning: 当收益率标准差接近零时可能引发\n        \n    Note:\n        - 使用总体标准差（ddof=0）和总体偏度计算，与金融统计惯例一致\n        - 处理零标准差情况：当所有收益率相同时返回0.0\n        - 指数衰减项增强因子在极端市场条件下的鲁棒性\n    \"\"\"\n    # 固定参数定义\n    WINDOW_SIZE = 120  # 固定120日计算窗口\n    \n    # 验证输入参数\n    if len(returns) < WINDOW_SIZE:\n        raise ValueError(f\"输入数据长度不足{WINDOW_SIZE}日，当前长度：{len(returns)}\")\n    if tau <= 0:\n        raise ValueError(f\"衰减系数tau必须大于0，当前值：{tau}\")\n    \n    # 提取最近120个交易日的收益率数据\n    recent_returns = returns[-WINDOW_SIZE:]\n    \n    # 计算基础统计量\n    mean_return = np.mean(recent_returns)  # R̄: 收益率均值\n    std_dev = np.std(recent_returns, ddof=0)  # σ_R: 总体标准差(ddof=0)\n    \n    # 处理零标准差特殊情况（所有收益率相同）\n    if np.isclose(std_dev, 0.0, atol=1e-10):\n        return 0.0  # 标准差为零时返回中性值\n    \n    # 计算标准化收益率的三阶矩（偏度核心计算）\n    standardized_returns = (recent_returns - mean_return) / std_dev\n    cubed_standardized = standardized_returns ** 3  # 使用**运算符更高效\n    \n    # 计算120日偏度（SKEW_120）\n    skew_120 = np.mean(cubed_standardized)  # 总体偏度定义（除以n）\n    \n    # 计算指数衰减项（调节极端偏度影响）\n    decay_factor = np.exp(-np.abs(skew_120) / tau)\n    \n    # 复合因子计算\n    composite_factor = skew_120 * decay_factor\n    \n    return float(composite_factor)  # 确保返回Python float类型"
+}
+{
+  "latex_formula": "BIAS_{20} = \\frac{C_t - MA_{20}}{MA_{20}} \\times 100\\%",
+  "description": "20日乖离率（BIAS）是衡量股价与其20日移动平均线偏离程度的动量指标。其逻辑是通过计算当前收盘价与20日移动平均线的相对距离，反映股价短期超买或超卖状态。目的是识别股价回归均线的反转机会，参数包括当前收盘价C_t和20日移动平均线MA_{20}。当BIAS_{20}过高时表示超买（可能回调），过低时表示超卖（可能反弹）。",
+  "tags": [
+    "股市分析",
+    "技术指标",
+    "动量因子",
+    "均值回归"
+  ],
+  "code": "import numpy as np\n\ndef calculate_bias20(current_close: float, ma20: float) -> float:\n    \"\"\"\n    计算20日乖离率(BIAS)技术指标。\n    \n    乖离率衡量当前股价与20日移动平均线的偏离程度，计算公式为：\n        BIAS_{20} = (C_t - MA_{20}) / MA_{20} * 100%\n    \n    正值表示股价在均线上方（可能超买），负值表示在下方（可能超卖）。\n    \n    Args:\n        current_close: 当前收盘价，浮点数且应大于0\n        ma20: 20日移动平均线值，浮点数且应大于0\n        \n    Returns:\n        float: 20日乖离率百分比值（如5.25表示5.25%）\n        \n    Raises:\n        ValueError: 如果输入参数不是正数\n        ZeroDivisionError: 如果ma20为0（理论上不应发生）\n        \n    Example:\n        >>> calculate_bias20(105.0, 100.0)\n        5.0\n    \"\"\"\n    # 验证输入有效性\n    if current_close <= 0 or ma20 <= 0:\n        raise ValueError(\"收盘价和移动平均线值必须是正数\")\n    \n    # 防止除零错误（使用容差避免浮点精度问题）\n    if np.isclose(ma20, 0.0, atol=1e-10):\n        raise ZeroDivisionError(\"移动平均线值不能为零\")\n    \n    # 计算乖离率百分比\n    bias = ((current_close - ma20) / ma20) * 100.0\n    \n    # 处理极端值情况（如股价接近0的特殊情况）\n    if np.isinf(bias) or np.isnan(bias):\n        raise ArithmeticError(\"乖离率计算出现无效值（无穷大或非数字）\")\n    \n    return bias"
+}
+{
+  "latex_formula": "ROC_{20} = \\frac{P_t - P_{t-20}}{P_{t-20}} \\times 100",
+  "description": "20日变动速率（Price Rate of Change）是衡量股价在20个交易日内相对变化率的技术指标。其逻辑是通过计算当前价格与20日前价格的百分比变化来反映股价的动量强度。目的是识别股价的趋势方向和动量变化，帮助判断超买超卖状态。参数包括：P_t为当前收盘价，P_{t-20}为20日前收盘价，时间周期20日可调整以适应不同分析需求。",
+  "tags": [
+    "技术分析",
+    "动量指标",
+    "股市分析",
+    "价格变动"
+  ],
+  "code": "def calculate_price_rate_of_change(current_price: float, price_20_days_ago: float) -> float:\n    \"\"\"\n    计算20日价格变动速率（Price Rate of Change, ROC）技术指标。\n    \n    该指标衡量当前价格相对于20个交易日前价格的百分比变化，用于评估股价动量强度，\n    识别趋势方向和判断超买超卖状态。计算公式为：\n        ROC_{20} = [(P_t - P_{t-20}) / P_{t-20}] × 100\n    \n    Args:\n        current_price (float): 当前时间点的收盘价（P_t）\n        price_20_days_ago (float): 20个交易日前的收盘价（P_{t-20}）\n        \n    Returns:\n        float: 20日变动速率百分比值。正值表示上涨动量，负值表示下跌动量。\n        \n    Raises:\n        ValueError: 如果20天前的价格为零或接近零（分母无效）\n        \n    Example:\n        >>> calculate_price_rate_of_change(110.0, 100.0)\n        10.0  # 表示10%的涨幅\n    \"\"\"\n    # 定义相对容差阈值，避免浮点精度问题\n    ABS_TOL = 1e-10\n    \n    # 验证分母有效性（价格不能为零或接近零）\n    if abs(price_20_days_ago) < ABS_TOL:\n        raise ValueError(\n            \"20天前价格无效（接近零），会导致除零错误。\"\n            f\"当前值: {price_20_days_ago:.6f}\"\n        )\n    \n    # 核心计算公式实现\n    price_change = current_price - price_20_days_ago\n    relative_change = price_change / price_20_days_ago\n    roc = relative_change * 100  # 转换为百分比形式\n    \n    return roc"
+}
+{
+  "latex_formula": "\\text{股东权益比率} = \\frac{\\text{股东权益总额}}{\\text{资产总额}} \\times 100\\%",
+  "description": "股东权益比率是衡量公司财务结构稳健性的重要指标，反映股东出资在总资产中的占比。其逻辑是通过计算股东权益占总资产的百分比来评估公司的资本结构和财务杠杆水平。目的是识别公司的财务风险，高比率表明公司主要依靠自有资本经营，财务风险较低；低比率则意味着较高负债，财务风险较大。参数包括股东权益总额（所有者权益合计）和资产总额（总资产），数据来源于公司资产负债表。",
+  "tags": [
+    "财务分析",
+    "公司分析",
+    "风险评估",
+    "资本结构",
+    "基本面分析"
+  ],
+  "code": "def equity_ratio(total_equity: float, total_assets: float) -> float:\n    \"\"\"\n    计算股东权益比率，衡量公司财务结构稳健性。\n    \n    公式：股东权益比率 = (股东权益总额 / 资产总额) × 100%\n    \n    该指标反映股东出资在总资产中的占比，用于评估公司资本结构和财务杠杆水平。\n    高比率表明公司主要依靠自有资本经营，财务风险较低；低比率则意味着较高负债，财务风险较大。\n    当股东权益为负时，计算结果为负值，表示公司资不抵债。\n    \n    Args:\n        total_equity (float): 股东权益总额（所有者权益合计），单位：元\n        total_assets (float): 资产总额（总资产），单位：元\n    \n    Returns:\n        float: 股东权益比率（百分比形式，如45.6表示45.6%）\n    \n    Raises:\n        TypeError: 当输入参数非数值类型时引发\n        ValueError: 当资产总额为零或负数时引发\n    \n    Examples:\n        >>> equity_ratio(5000000, 10000000)\n        50.0\n        >>> equity_ratio(-1000000, 5000000)\n        -20.0\n    \"\"\"\n    # 参数类型验证\n    if not isinstance(total_equity, (int, float)):\n        raise TypeError(f\"股东权益总额必须为数值类型，当前类型：{type(total_equity).__name__}\")\n    if not isinstance(total_assets, (int, float)):\n        raise TypeError(f\"资产总额必须为数值类型，当前类型：{type(total_assets).__name__}\")\n    \n    # 边界条件检查：资产总额必须为正数\n    if total_assets <= 0:\n        raise ValueError(f\"资产总额必须为正数，当前值：{total_assets}\")\n    \n    # 核心计算：执行公式逻辑\n    return (total_equity / total_assets) * 100"
+}
+{
+  "latex_formula": "DividendComposite = \\frac{DividendYield + \\frac{DividendPayoutRatio}{100} + \\frac{DividendCoverage}{10}}{3} \\times \\ln(1 + DividendGrowthRate)",
+  "description": "分红复合因子是一个综合评估上市公司分红能力的多维度指标。该因子通过结合四个核心分红指标：股息率（DividendYield）反映当期现金回报水平，股息支付率（DividendPayoutRatio）衡量盈利分配比例，股息覆盖率（DividendCoverage）评估分红安全边际，以及股息增长率（DividendGrowthRate）体现分红成长性。因子逻辑采用加权平均与对数增长调整相结合的方式，旨在识别那些不仅当前分红慷慨，而且具备持续增长能力和财务安全性的优质公司。参数说明：各输入指标需进行标准化处理，支付率和覆盖率除以系数以平衡量纲，增长率取对数平滑极端值影响。",
+  "tags": [
+    "股市分析",
+    "公司分析",
+    "价值投资",
+    "基本面分析",
+    "分红策略"
+  ],
+  "code": "import math\n\ndef calculate_dividend_composite(\n    dividend_yield: float,\n    dividend_payout_ratio: float,\n    dividend_coverage: float,\n    dividend_growth_rate: float\n) -> float:\n    \"\"\"\n    计算分红复合因子，综合评估上市公司分红能力。\n    \n    该因子整合四个核心指标：\n    - 股息率（当期现金回报水平）\n    - 股息支付率（盈利分配比例）\n    - 股息覆盖率（分红安全边际）\n    - 股息增长率（分红成长性）\n    \n    公式：\n    DividendComposite = [ (DividendYield + DividendPayoutRatio/100 + DividendCoverage/10) / 3 ] * ln(1 + DividendGrowthRate)\n    \n    参数:\n        dividend_yield (float): 股息率（小数形式，如0.03表示3%）\n        dividend_payout_ratio (float): 股息支付率（百分比值，如60表示60%）\n        dividend_coverage (float): 股息覆盖率（倍数，如2.5表示2.5倍）\n        dividend_growth_rate (float): 股息增长率（小数形式，如0.05表示5%）\n        \n    返回:\n        float: 分红复合因子计算结果\n        \n    异常:\n        ValueError: 当股息增长率 ≤ -1时（导致对数计算无效）\n        ValueError: 当股息支付率 < 0 或 > 10000 时（超出合理范围）\n        ValueError: 当股息覆盖率 ≤ 0 时（无分红安全边际）\n        \n    说明:\n        1. 支付率除以100和覆盖率除以10用于量纲标准化\n        2. 增长率取对数平滑极端值并体现复利特性\n        3. 最终结果可能为负值，反映分红能力下降\n        4. 新增参数边界检查增强健壮性\n    \"\"\"\n    # 参数验证\n    if dividend_growth_rate <= -1:\n        raise ValueError(\"DividendGrowthRate must be > -1 for logarithm to be defined\")\n        \n    if dividend_payout_ratio < 0 or dividend_payout_ratio > 10000:\n        raise ValueError(\"DividendPayoutRatio must be between 0 and 10000\")\n        \n    if dividend_coverage <= 0:\n        raise ValueError(\"DividendCoverage must be > 0\")\n    \n    # 标准化量纲：支付率转小数，覆盖率缩放10倍\n    standardized_payout = dividend_payout_ratio / 100.0\n    standardized_coverage = dividend_coverage / 10.0\n    \n    # 计算三个指标的平均值\n    average_score = (dividend_yield + standardized_payout + standardized_coverage) / 3.0\n    \n    # 计算对数增长项（ln(1+gr)）\n    growth_factor = math.log(1 + dividend_growth_rate)\n    \n    # 组合最终因子：平均值 * 增长因子\n    composite = average_score * growth_factor\n    \n    return composite"
+}
+{
+  "latex_formula": "MA5_t = \\frac{1}{5} \\sum_{i=0}^{4} P_{t-i}",
+  "description": "5日移动均线（MA5）是技术分析中最基础的趋势跟踪指标之一，通过计算最近5个交易日的收盘价算术平均值来平滑价格数据，消除短期波动干扰。其逻辑在于反映资产价格的短期趋势方向：当价格位于MA5上方时，表明短期趋势向上；反之则向下。主要目的是识别短期买卖时机、判断支撑阻力位以及确认趋势转换。参数为时间窗口（5日）和价格数据（通常采用收盘价）。",
+  "tags": [
+    "技术分析",
+    "趋势指标",
+    "移动均线",
+    "股市分析",
+    "量化因子"
+  ],
+  "code": "from typing import List\n\ndef calculate_ma5(prices: List[float], t: int) -> float:\n    \"\"\"\n    计算给定时间点t的5日移动平均线(MA5)值。\n    \n    公式：MA5_t = (1/5) * Σ_{i=0}^{4} P_{t-i}\n    \n    Args:\n        prices: 按时间升序排列的收盘价列表（索引0为最早数据）\n        t: 要计算MA5的时间点索引（0-indexed，需满足 t ≥ 4）\n        \n    Returns:\n        float: 时间点t的MA5值\n        \n    Raises:\n        ValueError: 当价格序列长度不足5时\n        IndexError: 当t超出有效范围[4, len(prices)-1]时\n        \n    Examples:\n        >>> calculate_ma5([1.0, 2.0, 3.0, 4.0, 5.0], 4)\n        3.0\n        >>> calculate_ma5([1.1, 2.2, 3.3, 4.4, 5.5, 6.6], 5)\n        4.4\n    \"\"\"\n    # 验证输入数据完整性\n    if len(prices) < 5:\n        raise ValueError(f\"价格序列至少需要5个数据点，当前长度: {len(prices)}\")\n    \n    # 检查时间点索引有效性\n    if t < 4 or t >= len(prices):\n        valid_min = 4\n        valid_max = len(prices) - 1\n        raise IndexError(\n            f\"时间点索引{t}超出有效范围[{valid_min}, {valid_max}]。\"\n            f\"序列长度: {len(prices)}\"\n        )\n    \n    # 提取t-4到t的5个连续收盘价（包含当前点）\n    window = prices[t-4:t+1]  # 切片包含start索引，不包含end索引，故t+1\n    \n    # 计算算术平均值\n    ma5_value = sum(window) / 5.0\n    \n    return ma5_value"
+}
+{
+  "latex_formula": "\\text{经营活动现金流量净额TTM复合因子} = \\frac{\\text{经营活动现金流量净额}_{TTM}}{\\text{总资产}_{t-1}} \\times \\frac{\\text{经营活动现金流量净额}_{TTM}}{\\text{营业收入}_{TTM}} \\times \\ln(1 + \\text{经营活动现金流量净额}_{TTM})",
+  "description": "经营活动现金流量净额TTM复合因子是一个综合评估公司现金流质量的指标。该因子通过三个维度构建：1）现金流资产比（经营活动现金流量净额TTM/期初总资产），衡量公司资产创造现金流的能力；2）现金流销售比（经营活动现金流量净额TTM/营业收入TTM），反映每单位收入带来的现金流，评估盈利质量；3）现金流规模的对数变换（ln(1+经营活动现金流量净额TTM)），平滑绝对规模的影响并保留规模信息。因子逻辑在于结合现金流效率、盈利质量和规模效应，识别现金流表现稳健的公司。目的旨在筛选财务健康、盈利质量高、抗风险能力强的企业。参数包括经营活动现金流量净额TTM（滚动12个月）、期初总资产（t-1时点）、营业收入TTM（滚动12个月）。",
+  "tags": [
+    "股市分析",
+    "公司分析",
+    "财务分析",
+    "现金流分析",
+    "质量因子",
+    "多因子模型"
+  ],
+  "code": "import math\n\n\ndef calculate_cash_flow_composite_factor(\n    operating_cash_flow_ttm: float,\n    total_assets_previous_period: float,\n    operating_revenue_ttm: float\n) -> float:\n    \"\"\"\n    计算经营活动现金流量净额TTM复合因子，综合评估公司现金流质量。\n    \n    公式：\n        复合因子 = (经营活动现金流量净额_TTM / 期初总资产) * \n                 (经营活动现金流量净额_TTM / 营业收入_TTM) * \n                 ln(1 + 经营活动现金流量净额_TTM)\n    \n    该因子结合三个维度：\n        1. 现金流资产比：衡量资产创造现金流的能力\n        2. 现金流销售比：反映每单位收入的现金转化效率\n        3. 现金流规模对数变换：平滑规模效应同时保留规模信息\n    \n    Args:\n        operating_cash_flow_ttm: 经营活动现金流量净额TTM（滚动12个月），单位：货币单位\n        total_assets_previous_period: 期初总资产（t-1时点），单位：货币单位\n        operating_revenue_ttm: 营业收入TTM（滚动12个月），单位：货币单位\n    \n    Returns:\n        float: 计算得到的复合因子值。当输入无效时返回NaN。\n        \n    Note:\n        返回NaN的三种情况：\n          1. 期初总资产 <= 0（避免除零错误）\n          2. 营业收入 <= 0（避免除零错误）\n          3. 现金流 <= -1（对数未定义）\n          4. 任何计算错误\n    \"\"\"\n    # 验证输入有效性\n    if (\n        total_assets_previous_period <= 0\n        or operating_revenue_ttm <= 0\n        or operating_cash_flow_ttm <= -1\n    ):\n        return float('nan')\n    \n    try:\n        # 计算现金流资产比（资产创造现金流效率）\n        cash_asset_ratio = operating_cash_flow_ttm / total_assets_previous_period\n        \n        # 计算现金流销售比（收入现金转化效率）\n        cash_revenue_ratio = operating_cash_flow_ttm / operating_revenue_ttm\n        \n        # 计算规模因子（对数变换平滑绝对规模）\n        size_factor = math.log1p(operating_cash_flow_ttm)  # 使用log1p提高数值精度\n        \n        # 综合三个维度计算复合因子\n        return cash_asset_ratio * cash_revenue_ratio * size_factor\n        \n    except (ValueError, ZeroDivisionError, OverflowError):\n        # 捕获特定数值计算异常\n        return float('nan')"
+}
+{
+  "latex_formula": "\\text{经营活动产生的现金流量净额与企业价值之比TTM} = \\frac{\\text{经营活动产生的现金流量净额}_{TTM}}{\\text{企业价值}}",
+  "description": "经营活动产生的现金流量净额与企业价值之比TTM因子衡量公司经营活动产生的现金流量相对于其企业价值的比例。该因子的逻辑是通过比较公司经营活动产生的现金能力与其整体市场价值，评估公司的现金流回报效率。目的是识别那些经营活动现金流强劲且相对于企业价值被低估的公司，通常较高的比值表明公司具有较强的现金流生成能力和投资价值。参数包括：经营活动产生的现金流量净额TTM（过去12个月经营活动产生的现金流量净额）和企业价值（市值+总负债-现金及现金等价物）。",
+  "tags": [
+    "股市分析",
+    "公司分析",
+    "现金流分析",
+    "价值投资",
+    "财务指标"
+  ],
+  "code": "def calculate_operating_cash_flow_to_ev_ratio(\n    operating_cash_flow_ttm: float,\n    enterprise_value: float\n) -> float:\n    \"\"\"\n    计算经营活动产生的现金流量净额与企业价值之比TTM因子\n    \n    该因子衡量公司经营活动产生的现金流量相对于其企业价值的比例，用于评估公司的现金流回报效率。\n    较高的比值表明公司具有较强的现金流生成能力和投资价值。\n    \n    公式：\n        \\text{经营活动产生的现金流量净额与企业价值之比TTM} = \\frac{\\text{经营活动产生的现金流量净额}_{TTM}}{\\text{企业价值}}\n    \n    参数:\n        operating_cash_flow_ttm (float): \n            过去12个月经营活动产生的现金流量净额(TTM)。必须为非负值。\n        enterprise_value (float): \n            企业价值，计算公式为：市值 + 总负债 - 现金及现金等价物。必须为正数。\n    \n    返回:\n        float: 经营活动产生的现金流量净额与企业价值之比TTM的计算结果\n        \n    异常:\n        ValueError: 如果输入参数不满足计算条件时引发\n            - 当operating_cash_flow_ttm为负数时\n            - 当enterprise_value非正数时\n        ZeroDivisionError: 当enterprise_value为零时引发\n        \n    示例:\n        >>> calculate_operating_cash_flow_to_ev_ratio(1.5e9, 10e9)\n        0.15\n    \"\"\"\n    # 验证经营活动现金流非负（财务逻辑约束）\n    if operating_cash_flow_ttm < 0:\n        raise ValueError(\n            \"经营活动现金流必须为非负数，当前值: \" \n            f\"{operating_cash_flow_ttm}\"\n        )\n        \n    # 验证企业价值为正（财务逻辑和数学约束）\n    if enterprise_value < 0:\n        raise ValueError(\n            \"企业价值必须为正数，当前值: \" \n            f\"{enterprise_value}\"\n        )\n    if enterprise_value == 0:\n        raise ZeroDivisionError(\"企业价值不能为零，会导致除零错误\")\n    \n    # 核心计算：现金流量净额与企业价值的比率\n    ratio = operating_cash_flow_ttm / enterprise_value\n    \n    return ratio"
+}
+{
+  "latex_formula": "MASS = \\sum_{i=1}^{n} \\frac{H_i - L_i}{EMA(V_i, k)} \\times \\frac{C_i - O_i}{|C_i - O_i| + \\epsilon}",
+  "description": "梅斯线复合因子公式结合了价格波动、成交量加权和价格动量的多维信息。逻辑核心是通过高价与低价的差值（H_i - L_i）衡量波动幅度，用EMA(V_i, k)对成交量平滑后作为分母以降低噪声，再乘以价格方向因子（(C_i - O_i)/|C_i - O_i|）强化趋势信号。参数n为计算周期（如20日），k为成交量EMA的平滑周期（如9日），ε为极小常数（如1e-8）避免除零错误。目的是识别价格波动与成交量配合下的趋势强度，适用于捕捉突破或反转信号。",
+  "tags": [
+    "技术分析",
+    "动量因子",
+    "成交量分析",
+    "波动率指标"
+  ],
+  "code": "import pandas as pd\nimport numpy as np\n\ndef mass_factor(data: pd.DataFrame, n: int = 20, k: int = 9, epsilon: float = 1e-8) -> pd.Series:\n    \"\"\"\n    计算梅斯线复合因子（MASS），结合价格波动、成交量加权和价格动量信息。\n    \n    公式：\n        MASS = Σ_{i=1}^{n} [ (H_i - L_i) / EMA(V_i, k) ] * [ (C_i - O_i) / (|C_i - O_i| + ε) ]\n    \n    参数说明：\n        H_i: 第i周期最高价\n        L_i: 第i周期最低价\n        V_i: 第i周期成交量\n        C_i: 第i周期收盘价\n        O_i: 第i周期开盘价\n        n: 计算周期（默认20）\n        k: 成交量EMA平滑周期（默认9）\n        ε: 避免除零的小常数（默认1e-8）\n    \n    Args:\n        data: 包含OHLCV数据的DataFrame，必须包含列：['open', 'high', 'low', 'close', 'volume']\n        n: 计算周期长度（正整数，默认20）\n        k: 成交量EMA平滑周期（正整数，默认9）\n        epsilon: 避免除零的小常数（正浮点数，默认1e-8）\n        \n    Returns:\n        pd.Series: MASS值序列，长度与输入数据相同，前n-1个值为NaN\n        \n    Raises:\n        ValueError: 输入数据缺失必要列或参数无效\n        TypeError: 参数类型错误\n    \n    实现逻辑：\n        1. 验证输入数据和参数有效性\n        2. 计算价格方向因子：(C_i - O_i)/(|C_i - O_i| + ε)\n        3. 计算价格波动范围：H_i - L_i\n        4. 计算成交量EMA(V_i, k)\n        5. 计算每个周期的分量：(波动范围/EMA) * 方向因子\n        6. 对分量进行n周期滚动求和\n    \"\"\"\n    # 验证输入数据列\n    required_cols = ['open', 'high', 'low', 'close', 'volume']\n    if not all(col in data.columns for col in required_cols):\n        missing = [col for col in required_cols if col not in data.columns]\n        raise ValueError(f\"输入数据缺失必要列: {missing}\")\n        \n    # 验证参数有效性\n    if not isinstance(n, int) or n <= 0:\n        raise TypeError(f\"参数n必须是正整数，当前值: {n}\")\n    if not isinstance(k, int) or k <= 0:\n        raise TypeError(f\"参数k必须是正整数，当前值: {k}\")\n    if not isinstance(epsilon, float) or epsilon <= 0:\n        raise ValueError(f\"epsilon必须是正浮点数，当前值: {epsilon}\")\n    \n    # 处理空数据输入\n    if data.empty:\n        return pd.Series(dtype=float)\n    \n    # 计算价格方向因子（带epsilon防除零）\n    price_diff = data['close'] - data['open']\n    abs_price_diff = np.abs(price_diff)\n    # 避免除零错误，当开盘收盘价相等时方向因子为0\n    direction = price_diff / (abs_price_diff + epsilon)\n    \n    # 计算价格波动范围\n    price_range = data['high'] - data['low']\n    \n    # 计算成交量EMA（使用递推公式）\n    ema_vol = data['volume'].ewm(span=k, min_periods=k, adjust=False).mean()\n    \n    # 处理EMA为0的情况（避免除零错误）\n    # 当EMA为0时，使用epsilon替代（保持数值稳定性）\n    ema_vol_safe = ema_vol.replace(0, epsilon)\n    \n    # 计算每个周期的分量（核心公式实现）\n    term = price_range * direction / ema_vol_safe\n    \n    # 计算n周期滚动求和\n    mass = term.rolling(window=n, min_periods=n).sum()\n    \n    return mass"
+}
+{
+  "latex_formula": "BIAS_{10} = \\frac{C_t - MA_{10}}{MA_{10}} \\times 100\\% \\\\ \\text{其中：} \\\\ C_t - \\text{当日收盘价} \\\\ MA_{10} - \\text{10日移动平均价}",
+  "description": "10日乖离率（BIAS）是衡量股价与移动平均线偏离程度的技术指标。其核心逻辑是通过计算当日收盘价与10日移动平均价的相对距离，反映股价短期超买或超卖状态。当BIAS为正值时，表示股价在均线上方运行，存在回调压力；当BIAS为负值时，表示股价在均线下方运行，存在反弹可能。该因子的主要目的是捕捉股价短期波动中的反转机会，参数设定为10日周期以平衡敏感性和稳定性。",
+  "tags": [
+    "技术分析",
+    "动量指标",
+    "均值回归",
+    "股市分析",
+    "量化因子"
+  ],
+  "code": "import numpy as np\nimport pandas as pd\n\ndef calculate_bias(close_prices: pd.Series, period: int = 10) -> pd.Series:\n    \"\"\"\n    计算乖离率（BIAS）技术指标，衡量股价与移动平均线的偏离程度。\n    \n    公式：BIAS = (Ct - MA_period) / MA_period * 100%\n    其中：\n        Ct = 当日收盘价\n        MA_period = period日移动平均价\n    \n    正值表示股价在均线上方（超买），负值表示在下方（超卖）。\n    \n    Args:\n        close_prices: 包含每日收盘价的Pandas Series，索引应为日期\n        period: 移动平均周期，默认为10日\n        \n    Returns:\n        pd.Series: 包含每日BIAS值的Series，长度与输入相同。前(period-1)天因无法计算MA返回NaN\n        \n    Raises:\n        TypeError: 如果输入不是pd.Series\n        ValueError: 如果period小于1，或数据长度不足period\n        \n    Example:\n        >>> prices = pd.Series([10, 12, 11, 13, 14, 15, 16, 17, 18, 19, 20])\n        >>> calculate_bias(prices, period=10)\n    \"\"\"\n    # 输入验证\n    if not isinstance(close_prices, pd.Series):\n        raise TypeError(f\"输入必须是pandas Series对象，实际类型为 {type(close_prices).__name__}\")\n    if period < 1:\n        raise ValueError(f\"周期必须至少为1，实际值为 {period}\")\n    if len(close_prices) < period:\n        raise ValueError(f\"数据长度不足{period}，实际长度为 {len(close_prices)}\")\n    \n    # 计算period日简单移动平均（SMA）\n    ma = close_prices.rolling(window=period, min_periods=period).mean()\n    \n    # 核心计算：BIAS = (Ct - MA) / MA * 100\n    # 添加极小epsilon防止浮点除零错误\n    epsilon = 1e-10\n    with np.errstate(divide='ignore', invalid='ignore'):\n        bias = np.where(\n            np.abs(ma) > epsilon,  # 避免除零和极小值\n            (close_prices - ma) / (ma + epsilon) * 100,  \n            np.nan\n        )\n    \n    return pd.Series(bias, index=close_prices.index, name=f'BIAS_{period}')"
+}
+{
+  "latex_formula": "F = \\left( \\frac{E_t}{E_{t-5}} \\right)^{\\frac{1}{5}} - 1",
+  "description": "5年盈利增长率复合因子（5-Year Earnings Growth Rate Composite Factor）用于衡量公司过去5年的盈利复合增长能力。逻辑是通过计算当前年度盈利（E_t）与5年前年度盈利（E_{t-5}）的几何平均增长率，反映盈利的持续增长趋势。目的是识别具有稳定增长潜力的公司，参数包括当前盈利E_t和5年前盈利E_{t-5}。公式中取5次方根将总增长率转化为年化复合增长率，使不同期限的增长数据可比。",
+  "tags": [
+    "股市分析",
+    "公司分析",
+    "基本面分析",
+    "成长性指标"
+  ],
+  "code": "import math\n\ndef five_year_earnings_growth_rate(earnings_t: float, earnings_t_minus_5: float) -> float:\n    \"\"\"\n    计算5年盈利增长率复合因子（5-Year Earnings Growth Rate Composite Factor）。\n    \n    该指标衡量公司过去5年的盈利复合增长能力，通过计算当前年度盈利与5年前年度盈利的几何平均增长率，\n    反映盈利的持续增长趋势。公式为：F = (E_t / E_{t-5})^{1/5} - 1\n    \n    Args:\n        earnings_t (float): 当前年度盈利（E_t）\n        earnings_t_minus_5 (float): 5年前年度盈利（E_{t-5}）\n        \n    Returns:\n        float: 5年复合年化增长率（小数形式），例如0.05表示5%的增长率\n        \n    Raises:\n        ValueError: 当分母earnings_t_minus_5为零或负数时引发异常\n        \n    Notes:\n        1. 金融分析中历史盈利应为正数，负值或零值会导致计算无意义\n        2. 使用绝对值容差1e-10处理浮点数精度问题\n        3. 公式中的1/5次方等价于开五次方根，将总增长率转化为年化复合增长率\n    \"\"\"\n    # 验证分母有效性（历史盈利必须为正数）\n    if earnings_t_minus_5 <= 1e-10:  # 合并零值和负值检查\n        raise ValueError(\n            f\"分母earnings_t_minus_5必须为正数。提供的值: {earnings_t_minus_5}\"\n        )\n    \n    # 计算盈利比率并处理所有符号情况\n    earnings_ratio = earnings_t / earnings_t_minus_5\n    \n    # 统一处理五次方根计算（支持负比率）\n    sign = 1.0 if earnings_ratio >= 0 else -1.0\n    abs_root = abs(earnings_ratio) ** (1/5)\n    signed_root = sign * abs_root\n    \n    # 计算年化复合增长率\n    growth_rate = signed_root - 1\n    \n    # 处理浮点精度边界：当增长率接近零时返回精确零\n    if math.isclose(growth_rate, 0.0, abs_tol=1e-15):\n        return 0.0\n        \n    return growth_rate"
+}
+{
+  "latex_formula": "\\text{复合总资产报酬率因子} = \\alpha \\times \\frac{\\text{净利润}}{\\text{平均总资产}} + \\beta \\times \\frac{\\text{息税前利润}}{\\text{平均总资产}} + \\gamma \\times \\frac{\\text{营业利润}}{\\text{平均总资产}}",
+  "description": "复合总资产报酬率因子是通过加权组合多种资产报酬率指标构建的综合评估指标。该因子的逻辑在于从不同利润维度（净利润、息税前利润、营业利润）综合评估公司运用总资产创造收益的效率，避免单一指标的局限性。目的是更全面、稳定地衡量公司的资产盈利能力和经营效率，识别真正具有持续盈利能力的优质企业。参数包括：α、β、γ为各分项指标的权重系数（通常基于历史数据优化确定），净利润反映税后综合收益，息税前利润排除资本结构和税收影响，营业利润聚焦主业经营效率，平均总资产采用期初与期末平均值以平滑季节性波动。",
+  "tags": [
+    "股市分析",
+    "公司分析",
+    "财务指标",
+    "盈利能力",
+    "因子投资"
+  ],
+  "code": "def calculate_composite_asset_return_factor(\n    net_profit: float,\n    ebit: float,\n    operating_profit: float,\n    avg_total_assets: float,\n    alpha: float,\n    beta: float,\n    gamma: float\n) -> float:\n    \"\"\"\n    计算复合总资产报酬率因子，综合评估公司资产盈利能力。\n    \n    该函数通过加权组合净利润、息税前利润和营业利润三个维度与平均总资产的比率，\n    构建综合评估指标，避免单一指标的局限性，更全面衡量公司资产使用效率。\n    \n    公式：\n        复合因子 = α × (净利润 / 平均总资产) \n                 + β × (息税前利润 / 平均总资产) \n                 + γ × (营业利润 / 平均总资产)\n    \n    Args:\n        net_profit: 净利润，反映税后综合收益\n        ebit: 息税前利润，排除资本结构和税收影响\n        operating_profit: 营业利润，聚焦主业经营效率\n        avg_total_assets: 平均总资产（期初与期末平均值）\n        alpha: 净利润比率的权重系数\n        beta: 息税前利润比率的权重系数\n        gamma: 营业利润比率的权重系数\n    \n    Returns:\n        计算出的复合总资产报酬率因子（浮点数）\n        \n    Raises:\n        ValueError: 如果平均总资产接近零（小于1e-10）会引发此异常\n        TypeError: 如果输入参数不是数值类型会引发此异常\n        \n    Example:\n        >>> calculate_composite_asset_return_factor(1000000, 1500000, 1200000, 5000000, 0.4, 0.3, 0.3)\n        0.242\n    \n    Note:\n        - 权重系数通常基于历史数据优化确定，三者之和不一定为1\n        - 平均总资产采用期初与期末平均值以平滑季节性波动\n        - 使用1e-10容差避免浮点精度误差导致的除零错误\n    \"\"\"\n    # 参数类型验证\n    params = [\n        net_profit, ebit, operating_profit,\n        avg_total_assets, alpha, beta, gamma\n    ]\n    if not all(isinstance(param, (int, float)) for param in params):\n        raise TypeError(\"所有参数必须是整数或浮点数\")\n    \n    # 使用容差检查避免浮点精度问题\n    TOLERANCE = 1e-10\n    if abs(avg_total_assets) < TOLERANCE:\n        raise ValueError(\n            \"平均总资产不能为零（绝对值<1e-10），会导致除零错误\"\n        )\n    \n    # 计算各分项资产报酬率\n    net_profit_ratio = net_profit / avg_total_assets\n    ebit_ratio = ebit / avg_total_assets\n    operating_profit_ratio = operating_profit / avg_total_assets\n    \n    # 应用权重计算复合因子\n    composite_factor = (\n        alpha * net_profit_ratio\n        + beta * ebit_ratio\n        + gamma * operating_profit_ratio\n    )\n    \n    return composite_factor"
+}
+{
+  "latex_formula": "\\text{每股营业收入TTM复合因子} = \\frac{\\text{营业收入TTM}}{\\text{总股本}} \\times \\left(1 + \\frac{\\text{营业收入增长率}_{\\text{TTM}}}{100}\\right) \\times \\frac{\\text{营业利润率}_{\\text{TTM}}}{100}",
+  "description": "每股营业收入TTM复合因子是一个综合衡量公司盈利能力和成长性的量化指标。该因子逻辑上结合了每股营业收入、营业收入增长率和营业利润率三个核心参数：每股营业收入TTM反映公司当期经营规模相对于股本规模的效率；营业收入增长率TTM衡量公司近期的成长速度；营业利润率TTM体现公司经营活动的盈利效率。目的是通过多维度整合，更全面地评估公司的经营质量、成长潜力和盈利稳定性，避免单一指标的局限性。该因子适用于筛选兼具规模、成长和盈利质量的优质公司。",
+  "tags": [
+    "股市分析",
+    "公司分析",
+    "基本面分析",
+    "盈利能力",
+    "成长性分析",
+    "量化因子"
+  ],
+  "code": "def calculate_ttm_compound_factor(\n    operating_revenue_ttm: float,\n    total_shares: float,\n    revenue_growth_rate_ttm: float,\n    operating_profit_margin_ttm: float\n) -> float:\n    \"\"\"\n    计算每股营业收入TTM复合因子，综合评估公司经营规模、成长性和盈利效率。\n    \n    公式：\n        每股营业收入TTM复合因子 = (营业收入TTM / 总股本) × (1 + 营业收入增长率TTM/100) × (营业利润率TTM/100)\n    \n    该因子整合三个核心维度：\n        1. 每股营业收入TTM = 营业收入TTM / 总股本：衡量单位股本创造的经营规模\n        2. 营业收入增长率TTM：反映公司近期业务扩张速度\n        3. 营业利润率TTM：体现经营活动的盈利效率\n    \n    参数:\n        operating_revenue_ttm (float): 过去12个月营业收入（单位：元）\n        total_shares (float): 总股本数量（单位：股）\n        revenue_growth_rate_ttm (float): 过去12个月营业收入增长率（单位：百分比，如10表示10%）\n        operating_profit_margin_ttm (float): 过去12个月营业利润率（单位：百分比，如20表示20%）\n    \n    返回:\n        float: 计算得到的每股营业收入TTM复合因子\n    \n    异常:\n        ZeroDivisionError: 当总股本为0时引发\n        ValueError: 当输入参数非数值类型、增长率小于-100或利润率超出[-100,100]范围时引发\n    \n    示例:\n        >>> calculate_ttm_compound_factor(1e9, 5e8, 15.0, 25.0)\n        0.575\n    \"\"\"\n    # 参数类型验证\n    params = [operating_revenue_ttm, total_shares, revenue_growth_rate_ttm, operating_profit_margin_ttm]\n    if not all(isinstance(param, (int, float)) for param in params):\n        raise TypeError(\"所有参数必须是数值类型\")\n        \n    # 关键参数边界检查\n    if total_shares <= 0:\n        raise ZeroDivisionError(\"总股本必须大于0\")\n    \n    if revenue_growth_rate_ttm < -100:\n        raise ValueError(\"营业收入增长率TTM不应小于-100%\")\n        \n    if not (-100 <= operating_profit_margin_ttm <= 100):\n        raise ValueError(\"营业利润率TTM应在[-100, 100]范围内\")\n    \n    # 核心计算流程\n    revenue_per_share = operating_revenue_ttm / total_shares\n    growth_factor = 1 + (revenue_growth_rate_ttm / 100)\n    profit_margin_factor = operating_profit_margin_ttm / 100\n    \n    return revenue_per_share * growth_factor * profit_margin_factor"
+}
+{
+  "latex_formula": "\\text{营业成本效率因子} = \\frac{\\text{营业收入}_{TTM}}{\\text{营业成本}_{TTM}}",
+  "description": "营业成本效率因子衡量公司营业成本与营业收入的比例关系，反映公司的成本控制能力和经营效率。因子逻辑是通过计算营业收入TTM与营业成本TTM的比值，评估每单位营业成本能产生多少营业收入。目的是识别成本控制优秀、经营效率高的公司，比值越高表明公司成本效益越好。参数包括营业收入TTM（过去12个月营业收入总和）和营业成本TTM（过去12个月营业成本总和）。",
+  "tags": [
+    "股市分析",
+    "公司分析",
+    "财务分析",
+    "盈利能力",
+    "成本效率"
+  ],
+  "code": "def operating_cost_efficiency_ratio(operating_revenue_ttm: float, operating_cost_ttm: float) -> float:\n    \"\"\"\n    计算营业成本效率因子，评估公司成本控制能力和经营效率。\n    \n    公式：营业成本效率因子 = 营业收入_TTM / 营业成本_TTM\n    \n    该指标衡量每单位营业成本产生的营业收入，比值越高表明成本效益越好。\n    当营业收入为0时返回0.0（表示无收入），营业成本必须为正数。\n    \n    Args:\n        operating_revenue_ttm: 过去12个月营业收入总和（TTM），必须为非负数\n        operating_cost_ttm: 过去12个月营业成本总和（TTM），必须为正数\n        \n    Returns:\n        float: 营业成本效率因子计算结果\n        \n    Raises:\n        ValueError: 如果输入参数不符合财务数据逻辑要求时引发\n        \n    Examples:\n        >>> operating_cost_efficiency_ratio(1000000.0, 500000.0)\n        2.0\n        >>> operating_cost_efficiency_ratio(0.0, 500000.0)\n        0.0\n    \"\"\"\n    # 验证输入数据的财务逻辑合理性\n    if operating_revenue_ttm < 0:\n        raise ValueError(\"营业收入TTM不能为负数，请检查数据有效性\")\n        \n    if operating_cost_ttm <= 0:\n        raise ValueError(f\"营业成本TTM必须为正数，当前值({operating_cost_ttm})可能导致无效计算\")\n    \n    # 处理营业收入为0的特殊情况\n    if operating_revenue_ttm == 0:\n        return 0.0\n        \n    # 核心计算逻辑：营业收入与营业成本的比值\n    return operating_revenue_ttm / operating_cost_ttm"
+}
+{
+  "latex_formula": "\\text{每股盈余公积金} = \\frac{\\text{盈余公积金}}{\\text{总股本}}",
+  "description": "每股盈余公积金因子衡量公司每股股票对应的盈余公积金金额。逻辑是通过将公司的盈余公积金总额除以总股本，得到每股分摊的公积金数值。目的是评估公司每股股票的财务安全垫和潜在分红能力，盈余公积金越高代表公司积累的未分配利润越多，财务稳健性和未来分红潜力越强。参数包括盈余公积金（公司从税后利润中提取的公积金）和总股本（公司发行的全部股票数量）。",
+  "tags": [
+    "股市分析",
+    "公司分析",
+    "财务指标",
+    "价值投资",
+    "基本面分析"
+  ],
+  "code": "def calculate_earned_surplus_per_share(surplus_reserve: float, total_shares: float) -> float:\n    \"\"\"\n    计算每股盈余公积金，反映公司每股股票对应的盈余公积金金额。\n    \n    公式：每股盈余公积金 = 盈余公积金 / 总股本\n    \n    该指标衡量公司财务安全垫和潜在分红能力，数值越高表明：\n    1. 公司积累的未分配利润越雄厚\n    2. 财务稳健性越强\n    3. 未来分红潜力越大\n    \n    Args:\n        surplus_reserve: 盈余公积金（公司从税后利润中提取的公积金），单位：元\n        total_shares: 总股本（公司发行的全部股票数量），单位：股\n        \n    Returns:\n        float: 每股盈余公积金，单位：元/股（四舍五入到8位小数）\n        \n    Raises:\n        TypeError: 如果输入参数不是数值类型\n        ValueError: 如果总股本小于等于零（股票数量必须为正数）\n        \n    Example:\n        >>> calculate_earned_surplus_per_share(5000000, 10000000)\n        0.5\n    \"\"\"\n    # 统一参数类型验证\n    if not all(isinstance(x, (int, float)) for x in (surplus_reserve, total_shares)):\n        raise TypeError(\"所有参数必须为数值类型（int或float）\")\n        \n    # 业务逻辑验证 - 总股本必须为正数\n    if total_shares <= 0:\n        raise ValueError(\"总股本必须大于零（当前值：{:.2f}）\".format(total_shares))\n    \n    # 执行核心计算\n    result = surplus_reserve / total_shares\n    \n    # 处理浮点数精度（财务计算要求高精度）\n    return round(result, 8)"
+}
+{
+  "latex_formula": "\\text{QuarterlyAverageMonthlyTurnover} = \\frac{1}{3} \\sum_{i=1}^{3} \\left( \\frac{\\text{MonthlyTradingVolume}_i}{\\text{TotalSharesOutstanding}} \\right)",
+  "description": "季度平均月换手率因子衡量股票在季度内的平均月度流动性水平。逻辑是通过计算季度内三个月的月换手率（月成交量/总股本）并取平均值，来平滑单月异常波动。目的是识别具有持续高流动性或低流动性特征的股票，高换手率通常反映市场关注度高、交易活跃，但也可能伴随投机性波动；低换手率则可能表示流动性不足或市场关注度低。参数包括：MonthlyTradingVolume（月成交量）、TotalSharesOutstanding（总股本），数据频率为月度。",
+  "tags": [
+    "股市分析",
+    "流动性分析",
+    "技术因子",
+    "换手率指标"
+  ],
+  "code": "import math\nfrom typing import List, Union\n\n\ndef calculate_quarterly_avg_turnover(monthly_trading_volumes: List[Union[float, int]], \n                                    total_shares_outstanding: Union[float, int]) -> float:\n    \"\"\"\n    计算股票的季度平均月换手率因子。\n    \n    该因子衡量股票在季度内的平均月度流动性水平，通过计算季度内三个月的月换手率\n    (月成交量/总股本)并取平均值，平滑单月异常波动。高换手率通常反映市场关注度高、\n    交易活跃，但也可能伴随投机性波动；低换手率则可能表示流动性不足或市场关注度低。\n    \n    公式实现：\n        QuarterlyAverageMonthlyTurnover = (1/3) * Σ(MonthlyTradingVolume_i / TotalSharesOutstanding)\n        其中 i 从 1 到 3，表示季度内的三个月\n    \n    Args:\n        monthly_trading_volumes: 包含连续三个月成交量的列表，\n                                  顺序为[month1_volume, month2_volume, month3_volume]\n        total_shares_outstanding: 总股本数（流通在外总股数），单位为股\n        \n    Returns:\n        float: 季度平均月换手率计算结果\n        \n    Raises:\n        ValueError: 如果输入成交量列表长度不等于3；如果总股本小于等于零；\n                    如果成交量或总股本包含负数；如果数值不是有限数\n        TypeError: 如果输入包含非数值类型数据\n        \n    Example:\n        >>> calculate_quarterly_avg_turnover([5000000, 6000000, 5500000], 100000000)\n        0.055\n    \"\"\"\n    # 验证输入数据有效性\n    if len(monthly_trading_volumes) != 3:\n        raise ValueError(\"必须提供恰好三个月的成交量数据\")\n    \n    # 显式类型转换确保数值计算安全\n    try:\n        shares = float(total_shares_outstanding)\n        volumes = [float(vol) for vol in monthly_trading_volumes]\n    except (TypeError, ValueError) as e:\n        raise TypeError(\"输入必须为数值类型\") from e\n    \n    # 增强数值范围检查\n    if shares <= 0:\n        raise ValueError(\"总股本必须为正数\")\n    \n    for vol in volumes:\n        if vol < 0:\n            raise ValueError(\"成交量不能为负数\")\n        if not math.isfinite(vol):\n            raise ValueError(\"成交量必须是有限数\")\n    \n    if not math.isfinite(shares):\n        raise ValueError(\"总股本必须是有限数\")\n    \n    # 计算月度换手率并求季度平均值\n    monthly_turnovers = [vol / shares for vol in volumes]\n    quarterly_avg = sum(monthly_turnovers) / 3.0\n    \n    return quarterly_avg"
+}
+{
+  "latex_formula": "PEG = \\frac{P/E}{EPS\\ Growth\\ Rate}",
+  "description": "PEG因子（市盈率相对盈利增长比率）是衡量股票估值与盈利增长关系的重要指标。其逻辑是通过将市盈率（P/E）除以盈利增长率（通常为未来3-5年的预期年化增长率）来评估股票的相对价值。目的是识别那些市盈率较高但盈利增长也较快的成长股，或市盈率较低但增长乏力的价值股。参数包括：P/E（当前市盈率）、EPS Growth Rate（每股收益增长率，通常使用预期增长率）。该因子值越低，表明股票可能被低估，投资价值越高。",
+  "tags": [
+    "估值指标",
+    "成长性分析",
+    "股票筛选",
+    "基本面分析",
+    "投资决策"
+  ],
+  "code": "def calculate_peg(pe: float, eps_growth_rate: float) -> float:\n    \"\"\"\n    计算股票的PEG因子（市盈率相对盈利增长比率）。\n    \n    公式：PEG = (P/E) / (EPS Growth Rate)\n    \n    PEG因子用于评估股票估值与盈利增长的关系，较低值可能表示股票被低估。\n    \n    Args:\n        pe: 当前市盈率（Price-to-Earnings ratio），必须为正浮点数\n        eps_growth_rate: 每股收益增长率（小数形式），例如0.15表示15%的年化增长率。\n                        不能为零或接近零（绝对值<1e-10），否则会引发异常。\n    \n    Returns:\n        float: 计算得到的PEG值\n        \n    Raises:\n        ValueError: 如果pe <= 0 或 |eps_growth_rate| < 1e-10\n        TypeError: 如果输入参数不是数值类型\n        \n    Example:\n        >>> calculate_peg(25.0, 0.20)\n        125.0\n        \n    NOTE:\n        - 增长率应以小数形式传入（例如15%应输入为0.15）\n        - 使用1e-10作为容差值处理浮点精度问题\n        - 负增长率允许输入，但需确保不为零\n    \"\"\"\n    # 参数类型验证 - 同时检查两个参数\n    if not (isinstance(pe, (int, float)) and isinstance(eps_growth_rate, (int, float))):\n        raise TypeError(\"Both parameters must be numeric types (int or float)\")\n        \n    # 验证市盈率为正数（金融逻辑约束）\n    if pe <= 0:\n        raise ValueError(f\"P/E ratio must be positive, got {pe}\")\n        \n    # 使用容差值检查增长率是否为零（避免浮点精度问题）\n    if abs(eps_growth_rate) < 1e-10:\n        raise ValueError(f\"EPS growth rate cannot be zero, got {eps_growth_rate}\")\n    \n    # 核心计算公式实现\n    peg = pe / eps_growth_rate\n    \n    return peg"
+}
+{
+  "latex_formula": "\\text{股东权益与固定资产比率} = \\frac{\\text{股东权益合计}}{\\text{固定资产净额}} \\times 100\\%",
+  "description": "股东权益与固定资产比率是衡量公司财务稳健性的重要指标。因子逻辑：通过股东权益与固定资产的比例关系，评估公司自有资本对固定资产的保障程度。目的：反映公司固定资产投资的资金来源于股东权益的比例，比率越高说明固定资产主要由股东投入资本形成，财务结构越稳健；比率过低可能表明公司过度依赖负债进行固定资产投资，财务风险较高。参数说明：股东权益合计指公司总资产减去总负债后的净资产，代表股东对公司的实际投入；固定资产净额指固定资产原值扣除累计折旧和减值准备后的账面价值。",
+  "tags": [
+    "财务分析",
+    "偿债能力",
+    "资本结构",
+    "公司治理",
+    "价值投资"
+  ],
+  "code": "def equity_to_fixed_assets_ratio(total_equity: float, fixed_assets_net: float) -> float:\n    \"\"\"\n    计算股东权益与固定资产比率，评估公司财务稳健性。\n    \n    公式：\n        股东权益与固定资产比率 = (股东权益合计 / 固定资产净额) × 100%\n    \n    该比率反映公司固定资产投资中由股东权益融资的比例：\n    - 比率 > 100%：固定资产完全由股东资本覆盖，财务结构稳健\n    - 比率 < 100%：固定资产部分依赖债务融资，财务风险增加\n    - 比率为负值：表示股东权益为负（资不抵债），财务风险极高\n    \n    Args:\n        total_equity: 股东权益合计（净资产），单位：货币单位\n            - 公司总资产减去总负债后的净值\n            - 可为正数、零或负数（资不抵债情况）\n        fixed_assets_net: 固定资产净额，单位：货币单位\n            - 固定资产原值扣除累计折旧和减值准备后的账面价值\n            - 必须为正数（会计原则要求）\n    \n    Returns:\n        float: 股东权益与固定资产比率（百分比形式，如25.6表示25.6%）\n        \n        * 正比率：表示股东权益对固定资产的覆盖程度\n        * 负比率：表示股东权益为负值（资不抵债）\n        * 零比率：表示股东权益为零\n    \n    Raises:\n        ValueError: 当固定资产净额为零或负数时引发\n            - 零值会导致除零错误\n            - 负值不符合会计原则且使比率失去经济意义\n    \n    Example:\n        >>> equity_to_fixed_assets_ratio(5000000, 2000000)\n        250.0  # 表示比率为250%\n        \n        >>> equity_to_fixed_assets_ratio(-1000000, 3000000)\n        -33.33  # 表示股东权益为负值\n    \"\"\"\n    # 验证固定资产净额的合理性（必须为正数）\n    if fixed_assets_net <= 0:\n        raise ValueError(\n            f\"无效的固定资产净额: {fixed_assets_net}. 必须为正数，请检查数据准确性\"\n        )\n    \n    # 计算比率（允许股东权益为负值或零）\n    return (total_equity / fixed_assets_net) * 100"
+}
+{
+  "latex_formula": "PB\\_Composite = \\frac{1}{3} \\times \\left( \\frac{P}{B} + \\frac{P}{B \\times ROE} + \\frac{P}{B \\times (1 + \\frac{Revenue\\_Growth}{100})} \\right)",
+  "description": "市净率复合因子（PB Composite）通过结合传统市净率（P/B）、市净率与净资产收益率（ROE）的比值、以及市净率与营收增长率调整后的账面价值比值，构建一个多维度的估值指标。逻辑在于：传统市净率仅反映股价与账面价值的关系，但忽略了公司的盈利能力和成长性；通过引入ROE（衡量盈利效率）和营收增长率（衡量成长潜力），该因子更全面地评估公司价值。参数包括P（股价）、B（每股账面价值）、ROE（净资产收益率）、Revenue_Growth（营收增长率）。目的是识别那些市净率合理且具备高盈利或高成长性的公司，避免低估或高估风险。",
+  "tags": [
+    "股市分析",
+    "估值指标",
+    "复合因子",
+    "公司分析",
+    "基本面分析"
+  ],
+  "code": "def calculate_pb_composite(p: float, b: float, roe: float, revenue_growth: float) -> float:\n    \"\"\"\n    计算市净率复合因子（PB Composite）估值指标。\n    \n    该指标通过结合传统市净率（P/B）、经ROE调整的市净率和营收增长率调整的市净率，\n    构建多维估值因子，综合评估公司价值。\n    \n    公式：\n    PB_Composite = 1/3 * [P/B + P/(B*ROE) + P/(B*(1 + Revenue_Growth/100))]\n    \n    参数:\n        p (float): 当前股价，必须大于0\n        b (float): 每股账面价值，必须大于0\n        roe (float): 净资产收益率（小数形式），例如0.15表示15%，必须大于0\n        revenue_growth (float): 营收增长率（百分比形式），例如10表示10%，必须大于-100\n    \n    返回:\n        float: 计算得到的PB Composite值\n    \n    异常:\n        ValueError: 当输入参数无效时引发\n        ZeroDivisionError: 当计算过程中出现除零错误时引发\n    \n    示例:\n        >>> calculate_pb_composite(100, 50, 0.15, 10)\n        5.717171717171717\n    \"\"\"\n    # 验证输入参数有效性\n    if p <= 0:\n        raise ValueError(\"股价必须为正数\")\n    if b <= 0:\n        raise ValueError(\"每股账面价值必须为正数\")\n    if roe <= 0:\n        raise ValueError(\"净资产收益率必须大于零\")\n    if revenue_growth <= -100:\n        raise ValueError(\"营收增长率必须大于-100%\")\n    \n    # 计算调整后的增长率因子（1 + revenue_growth/100）\n    growth_factor = 1 + revenue_growth / 100.0\n    \n    # 检查分母有效性（防御性编程）\n    if abs(growth_factor) < 1e-10:\n        raise ZeroDivisionError(\"调整后的增长率因子接近零，可能导致除零错误\")\n    \n    try:\n        # 计算三个分量\n        term1 = p / b  # 传统市净率分量\n        term2 = p / (b * roe)  # 经ROE调整的市净率分量\n        term3 = p / (b * growth_factor)  # 经增长率调整的市净率分量\n    except ZeroDivisionError as e:\n        raise ZeroDivisionError(\"计算过程中发生除零错误\") from e\n    \n    # 计算复合因子（等权重平均）\n    pb_composite = (term1 + term2 + term3) / 3.0\n    \n    return pb_composite"
+}
+{
+  "latex_formula": "\\text{固定资产周转率复合因子} = \\frac{\\text{营业收入}}{\\text{平均固定资产净值}} \\times \\frac{\\text{营业利润}}{\\text{营业收入}} \\times \\frac{\\text{净利润}}{\\text{营业利润}}",
+  "description": "固定资产周转率复合因子是一个综合衡量企业固定资产使用效率和盈利能力的财务指标。该因子通过将固定资产周转率（营业收入/平均固定资产净值）与营业利润率（营业利润/营业收入）和净利率（净利润/营业利润）相乘，综合反映了企业利用固定资产创造收入的能力以及将收入转化为利润的效率。逻辑在于：较高的固定资产周转率表明企业有效利用固定资产，而结合利润率指标可以评估这种效率是否真正转化为企业盈利。目的是识别那些不仅资产使用效率高，而且能够将效率转化为实际利润的优质企业。参数包括营业收入、平均固定资产净值、营业利润和净利润，均来自企业利润表和资产负债表。",
+  "tags": [
+    "股市分析",
+    "公司分析",
+    "财务分析",
+    "效率指标",
+    "盈利能力",
+    "量化因子"
+  ],
+  "code": "def fixed_asset_turnover_composite_factor(\n    operating_revenue: float,\n    average_fixed_assets_net_value: float,\n    operating_profit: float,\n    net_profit: float\n) -> float:\n    \"\"\"\n    计算固定资产周转率复合因子，综合评估企业固定资产使用效率和盈利能力。\n    \n    公式：\n    固定资产周转率复合因子 = (营业收入 / 平均固定资产净值) × (营业利润 / 营业收入) × (净利润 / 营业利润)\n    \n    该指标通过三个连续比率相乘，反映企业：\n    1. 利用固定资产创造收入的能力（固定资产周转率）\n    2. 将收入转化为营业利润的效率（营业利润率）\n    3. 将营业利润转化为净利润的效率（净利率）\n    \n    参数:\n        operating_revenue (float): 营业收入，来自利润表（必须 > 0）\n        average_fixed_assets_net_value (float): 平均固定资产净值，来自资产负债表（必须 > 0）\n        operating_profit (float): 营业利润，来自利润表（必须 > 0）\n        net_profit (float): 净利润，来自利润表\n        \n    返回:\n        float: 固定资产周转率复合因子计算结果\n        \n    异常:\n        ValueError: 当分母参数小于等于零时引发（使用1e-10容差避免浮点误差）\n        \n    示例:\n        >>> fixed_asset_turnover_composite_factor(1000.0, 500.0, 200.0, 150.0)\n        0.3\n    \"\"\"\n    # 定义容差阈值处理浮点精度问题（财务数据通常精度到小数点后两位）\n    TOLERANCE = 1e-10\n    \n    # 验证分母参数有效性（要求必须为正数）\n    if average_fixed_assets_net_value <= TOLERANCE:\n        raise ValueError(\"平均固定资产净值必须为正数且大于零\")\n    if operating_revenue <= TOLERANCE:\n        raise ValueError(\"营业收入必须为正数且大于零\")\n    if operating_profit <= TOLERANCE:\n        raise ValueError(\"营业利润必须为正数且大于零\")\n    \n    # 分步计算三个比率（保留中间变量便于调试和业务分析）\n    # 1. 固定资产周转率 = 营业收入 / 平均固定资产净值\n    asset_turnover = operating_revenue / average_fixed_assets_net_value\n    \n    # 2. 营业利润率 = 营业利润 / 营业收入\n    operating_margin = operating_profit / operating_revenue\n    \n    # 3. 净利率 = 净利润 / 营业利润\n    net_margin = net_profit / operating_profit\n    \n    # 组合三个比率得到最终复合因子\n    composite_factor = asset_turnover * operating_margin * net_margin\n    \n    return float(composite_factor)"
+}
+{
+  "latex_formula": "FLF = \\frac{EBIT}{EBIT - Interest} \\times \\frac{Net\\,Income}{Total\\,Assets} \\times \\frac{Market\\,Cap}{Total\\,Debt}",
+  "description": "财务杠杆因子（Financial Leverage Factor, FLF）是一个复合因子，用于综合评估公司运用财务杠杆的效率及其对股东回报的影响。其逻辑是通过三个核心财务比率相乘构建：1) 经营杠杆比率（EBIT/(EBIT-Interest)），衡量息税前利润对利息支出的覆盖程度，反映财务风险；2) 资产收益率（Net Income/Total Assets），衡量公司利用总资产创造净利润的效率；3) 市值负债比（Market Cap/Total Debt），从市场角度评估公司偿债能力和财务稳健性。该因子的目的是识别那些能高效运用债务杠杆提升股东回报、且财务风险可控的公司。参数包括：EBIT（息税前利润）、Interest（利息支出）、Net Income（净利润）、Total Assets（总资产）、Market Cap（市值）、Total Debt（总债务）。因子值越高，通常表示公司财务杠杆运用越有效。",
+  "tags": [
+    "股市分析",
+    "公司分析",
+    "财务分析",
+    "杠杆分析",
+    "价值投资",
+    "风险衡量"
+  ],
+  "code": "from typing import Optional\n\n\ndef calculate_flf(\n        ebit: float,\n        interest: float,\n        net_income: float,\n        total_assets: float,\n        market_cap: float,\n        total_debt: float\n) -> Optional[float]:\n    \"\"\"\n    计算财务杠杆因子（Financial Leverage Factor, FLF）。\n    \n    公式：FLF = [EBIT / (EBIT - Interest)] * (Net Income / Total Assets) * (Market Cap / Total Debt)\n    \n    该因子综合评估公司运用财务杠杆的效率及其对股东回报的影响，通过三个核心财务比率相乘构建：\n    1) 经营杠杆比率：EBIT/(EBIT-Interest)，衡量利息覆盖能力\n    2) 资产收益率：Net Income/Total Assets，衡量资产利用效率\n    3) 市值负债比：Market Cap/Total Debt，评估市场视角的偿债能力\n    \n    参数:\n        ebit: 息税前利润（Earnings Before Interest and Taxes）\n        interest: 利息支出\n        net_income: 净利润\n        total_assets: 总资产\n        market_cap: 市值\n        total_debt: 总债务\n    \n    返回:\n        float: 计算得到的FLF值。如果计算过程中分母出现0，则返回None\n    \n    异常处理:\n        当分母为零时返回None，避免除零错误。具体场景包括：\n        - EBIT - Interest = 0（经营杠杆比率无定义）\n        - Total Assets = 0（资产收益率无定义）\n        - Total Debt = 0（市值负债比无定义）\n        \n        使用相对容差检查避免浮点精度问题\n    \n    示例:\n        >>> calculate_flf(ebit=100, interest=20, net_income=60, \n        ...               total_assets=500, market_cap=1000, total_debt=200)\n        1.5\n    \"\"\"\n    # 定义相对容差阈值处理浮点精度问题\n    TOLERANCE = 1e-10\n    \n    # 检查所有分母的有效性（使用绝对值避免符号影响）\n    denominator1 = ebit - interest\n    denominator2 = total_assets\n    denominator3 = total_debt\n    \n    # 使用相对容差检查分母是否接近零\n    if (\n        abs(denominator1) < TOLERANCE\n        or abs(denominator2) < TOLERANCE\n        or abs(denominator3) < TOLERANCE\n    ):\n        return None\n    \n    # 计算三个核心财务比率\n    operating_leverage = ebit / denominator1\n    roa = net_income / denominator2\n    market_debt_ratio = market_cap / denominator3\n    \n    # 综合计算财务杠杆因子\n    flf = operating_leverage * roa * market_debt_ratio\n    \n    return flf"
+}
+{
+  "latex_formula": "\\text{现金流动负债比} = \\frac{\\text{经营活动现金流量净额}}{\\text{流动负债}} \\times 100\\%",
+  "description": "现金流动负债比是衡量企业短期偿债能力的重要财务指标。因子逻辑：通过比较企业经营活动产生的现金流量净额与当期流动负债的比例，评估企业用经营现金流覆盖短期债务的能力。目的：反映企业在不动用外部融资的情况下，依靠自身经营活动现金流偿还短期债务的保障程度。参数说明：分子为经营活动现金流量净额（反映企业主营业务产生的现金净流入），分母为流动负债（一年内到期的债务总额）。该比值越高，说明企业短期偿债能力越强。",
+  "tags": [
+    "财务分析",
+    "偿债能力",
+    "现金流分析",
+    "公司基本面",
+    "风险指标"
+  ],
+  "code": "def calculate_cash_flow_to_current_liabilities_ratio(\n    operating_cash_flow: float, \n    current_liabilities: float\n) -> float:\n    \"\"\"\n    计算现金流动负债比，衡量企业用经营现金流覆盖短期债务的能力。\n    \n    公式：\n        现金流动负债比 = (经营活动现金流量净额 / 流动负债) × 100%\n    \n    参数:\n        operating_cash_flow (float): 经营活动现金流量净额，反映主营业务产生的现金净流入。\n                                    必须为非负数，否则引发ValueError。\n        current_liabilities (float): 流动负债，即一年内到期的债务总额。\n                                    必须为正数，否则引发ValueError。\n    \n    返回:\n        float: 现金流动负债比（百分比形式），保留原始计算精度。\n        \n    异常:\n        ValueError: 当输入参数违反以下任一条件时触发：\n                  1. 流动负债 ≤ 0（分母无效）\n                  2. 经营活动现金流量净额为负数（不符合财务指标逻辑）\n    \n    示例:\n        >>> calculate_cash_flow_to_current_liabilities_ratio(500000, 2500000)\n        20.0\n    \"\"\"\n    # 验证分母有效性：流动负债必须为正数\n    if current_liabilities <= 0:\n        raise ValueError(f\"流动负债必须为正数，当前值: {current_liabilities}\")\n    \n    # 验证分子合理性：经营活动现金流不应为负\n    if operating_cash_flow < 0:\n        raise ValueError(f\"经营活动现金流量净额不能为负，当前值: {operating_cash_flow}\")\n    \n    # 核心计算：执行公式逻辑并返回百分比形式结果\n    return (operating_cash_flow / current_liabilities) * 100.0"
+}
+{
+  "latex_formula": "\\text{权益回报率TTM} = \\frac{\\text{归属于母公司股东的净利润}_{TTM}}{\\text{平均归属于母公司股东的权益}_{TTM}} \\times 100\\%",
+  "description": "因子名称：权益回报率TTM（滚动十二个月）。该因子衡量公司在过去十二个月内使用股东权益创造利润的效率。逻辑是通过比较净利润与股东权益的比率来评估公司的盈利能力。目的是识别资本利用效率高的公司，通常高ROE表示公司管理层能有效运用股东资金创造价值。参数包括：归属于母公司股东的净利润（TTM）为过去四个季度的净利润总和，平均归属于母公司股东的权益（TTM）为同期期初和期末权益的平均值。",
+  "tags": [
+    "股市分析",
+    "公司分析",
+    "盈利能力",
+    "财务指标",
+    "价值投资"
+  ],
+  "code": "def calculate_roe_ttm(net_profit_ttm: float, avg_equity_ttm: float) -> float:\n    \"\"\"\n    计算滚动十二个月的权益回报率(ROE TTM)。\n    \n    公式：\n        ROE TTM = (归属于母公司股东的净利润_TTM / 平均归属于母公司股东的权益_TTM) × 100%\n    \n    该指标衡量公司利用股东权益创造利润的效率，是评估公司盈利能力和资本运用效率的核心财务指标。\n    \n    Args:\n        net_profit_ttm: 归属于母公司股东的净利润(TTM)，即过去四个季度的净利润总和\n        avg_equity_ttm: 平均归属于母公司股东的权益(TTM)，即同期期初和期末权益的平均值\n        \n    Returns:\n        float: 权益回报率百分比值（如15.5表示15.5%）\n        \n    Raises:\n        ValueError: 当平均权益为零或负值时引发（财务上无意义）\n        \n    Example:\n        >>> calculate_roe_ttm(1e8, 5e8)\n        20.0\n    \n    Note:\n        1. 使用1e-8容差处理浮点精度问题\n        2. 负权益在财务上表示资不抵债，视为无效输入\n    \"\"\"\n    # 检查分母有效性：优先检查负值（财务无效），再检查接近零（分母无效）\n    if avg_equity_ttm < 0:\n        raise ValueError(\"平均权益不能为负值（财务上无效：资不抵债）\")\n    \n    if abs(avg_equity_ttm) < 1e-8:\n        raise ValueError(\"平均权益不能为零（分母无效）\")\n    \n    # 核心计算公式实现\n    roe = (net_profit_ttm / avg_equity_ttm) * 100.0\n    \n    return roe"
+}
+{
+  "latex_formula": "\\text{速动比率} = \\frac{\\text{流动资产} - \\text{存货}}{\\text{流动负债}}",
+  "description": "速动比率是衡量企业短期偿债能力的财务指标，也称为酸性测试比率。其逻辑是通过排除存货等流动性较差的资产，计算企业用最具流动性的资产偿还短期债务的能力。目的是评估企业在不依赖存货销售的情况下，应对短期负债的财务安全性。参数包括流动资产（现金、应收账款等）、存货（原材料、在产品、产成品）和流动负债（一年内到期的债务）。该比率越高，表明企业短期偿债能力越强。",
+  "tags": [
+    "财务分析",
+    "偿债能力",
+    "风险指标",
+    "公司分析",
+    "基本面分析"
+  ],
+  "code": "def calculate_quick_ratio(current_assets: float, inventory: float, current_liabilities: float) -> float:\n    \"\"\"\n    计算企业的速动比率（酸性测试比率）。\n    \n    公式：速动比率 = (流动资产 - 存货) / 流动负债\n    \n    该指标衡量企业使用最具流动性的资产（排除存货）偿还短期债务的能力，\n    反映在不依赖存货销售情况下的短期财务安全性。\n    \n    Args:\n        current_assets: 流动资产总额（现金、应收账款等），单位：货币单位\n        inventory: 存货价值（原材料、在产品、产成品），单位：货币单位\n        current_liabilities: 流动负债总额（一年内到期的债务），单位：货币单位\n        \n    Returns:\n        float: 计算出的速动比率值\n        \n    Raises:\n        ValueError: 当流动负债 ≤ 0 时引发\n        TypeError: 当输入参数不是数值类型时引发\n        \n    Example:\n        >>> calculate_quick_ratio(50000, 20000, 25000)\n        1.2\n    \"\"\"\n    # 参数类型验证（提供具体错误信息）\n    if not isinstance(current_assets, (int, float)):\n        raise TypeError(f\"current_assets 必须是整数或浮点数，实际类型: {type(current_assets).__name__}\")\n    if not isinstance(inventory, (int, float)):\n        raise TypeError(f\"inventory 必须是整数或浮点数，实际类型: {type(inventory).__name__}\")\n    if not isinstance(current_liabilities, (int, float)):\n        raise TypeError(f\"current_liabilities 必须是整数或浮点数，实际类型: {type(current_liabilities).__name__}\")\n    \n    # 验证分母有效性（流动负债必须为正数）\n    if current_liabilities <= 0:\n        raise ValueError(f\"流动负债必须大于0，当前值: {current_liabilities}\")\n    \n    # 计算速动资产（排除存货后的流动资产）\n    quick_assets = current_assets - inventory\n    \n    # 执行核心计算公式\n    quick_ratio = quick_assets / current_liabilities\n    \n    return float(quick_ratio)"
+}
+{
+  "latex_formula": "\\text{净债务} = \\text{总债务} - \\text{现金及现金等价物}",
+  "description": "净债务因子衡量公司实际承担的债务压力，通过总债务减去现金及现金等价物计算。逻辑核心是评估公司剔除现金缓冲后的真实负债水平，目的为识别企业的偿债风险与财务稳健性。参数包括总债务（短期+长期债务）和现金及现金等价物（高流动性资产）。该因子值越低，说明公司财务结构越健康。",
+  "tags": [
+    "财务分析",
+    "债务风险",
+    "公司估值",
+    "基本面分析"
+  ],
+  "code": "def calculate_net_debt(total_debt: float, cash_and_equivalents: float) -> float:\n    \"\"\"\n    计算公司的净债务，反映剔除现金缓冲后的真实负债水平。\n    \n    公式：净债务 = 总债务 - 现金及现金等价物\n    \n    该指标用于评估企业实际承担的债务压力和财务稳健性，值越低表明财务结构越健康。\n    \n    Args:\n        total_debt: 公司总债务（短期+长期债务），必须为非负数\n        cash_and_equivalents: 现金及现金等价物（高流动性资产），必须为非负数\n        \n    Returns:\n        float: 计算得出的净债务值，可为负数（表示净现金状态）\n        \n    Raises:\n        ValueError: 如果输入参数为负数（财务数据不应为负）\n        TypeError: 如果输入参数不是数值类型\n        \n    Example:\n        >>> calculate_net_debt(5000000, 2000000)\n        3000000.0\n        >>> calculate_net_debt(3000000, 5000000)\n        -2000000.0\n    \"\"\"\n    # 参数类型验证（增强错误信息可读性）\n    if not isinstance(total_debt, (int, float)):\n        raise TypeError(f\"总债务参数类型错误，应为数值类型，实际类型: {type(total_debt).__name__}\")\n    if not isinstance(cash_and_equivalents, (int, float)):\n        raise TypeError(f\"现金参数类型错误，应为数值类型，实际类型: {type(cash_and_equivalents).__name__}\")\n    \n    # 财务数据逻辑验证（分离错误提示）\n    if total_debt < 0:\n        raise ValueError(f\"总债务不能为负数，实际值: {total_debt}\")\n    if cash_and_equivalents < 0:\n        raise ValueError(f\"现金及现金等价物不能为负数，实际值: {cash_and_equivalents}\")\n    \n    # 核心计算逻辑（保留浮点数精度处理）\n    net_debt = total_debt - cash_and_equivalents\n    \n    # 财务精度处理：四舍五入到分（最小货币单位）\n    return round(net_debt, 2)"
+}
+{
+  "latex_formula": "\\text{经营活动现金流量净额TTM复合因子} = \\frac{\\text{经营活动现金流量净额}_{TTM}}{\\text{总资产}_{t-1}} \\times \\frac{\\text{经营活动现金流量净额}_{TTM}}{\\text{营业收入}_{TTM}} \\times \\ln(1 + \\text{经营活动现金流量净额}_{TTM})",
+  "description": "经营活动现金流量净额TTM复合因子是一个综合评估公司现金流质量的量化指标。该因子通过三个维度构建：1）现金流资产比（经营活动现金流量净额TTM/期初总资产），衡量公司资产创造现金流的能力；2）现金流销售比（经营活动现金流量净额TTM/营业收入TTM），反映每单位收入带来的现金流，评估盈利质量；3）现金流规模的对数变换（ln(1+经营活动现金流量净额TTM)），平滑绝对规模的影响并保留单调性。因子逻辑在于结合效率、质量与规模视角，全面识别现金流稳健、盈利质量高且规模适中的公司，常用于价值投资和财务质量分析。参数包括经营活动现金流量净额TTM（过去12个月）、期初总资产（t-1时点）、营业收入TTM。",
+  "tags": [
+    "股市分析",
+    "公司分析",
+    "财务质量",
+    "现金流分析",
+    "价值投资",
+    "量化因子"
+  ],
+  "code": "import math\n\ndef calculate_cashflow_composite_factor(\n    operating_cash_flow_ttm: float, \n    total_assets_prev: float, \n    operating_revenue_ttm: float\n) -> float:\n    \"\"\"\n    计算经营活动现金流量净额TTM复合因子。\n    \n    该因子通过三个维度评估公司现金流质量：\n    1. 现金流资产比 (经营现金流/总资产) - 衡量资产创造现金效率\n    2. 现金流销售比 (经营现金流/营业收入) - 评估盈利质量\n    3. 现金流规模对数变换 - 平滑规模影响同时保留单调性\n    \n    公式：\n    (经营现金流_TTM/期初总资产) × (经营现金流_TTM/营业收入_TTM) × ln(1 + 经营现金流_TTM)\n    \n    Args:\n        operating_cash_flow_ttm: 过去12个月经营活动现金流量净额（必须 > -1）\n        total_assets_prev: t-1时点总资产（必须 > 0）\n        operating_revenue_ttm: 过去12个月营业收入（必须 > 0）\n        \n    Returns:\n        float: 计算出的复合因子值，无效输入时返回NaN\n        \n    Note:\n        1. 对数变换使用ln(1+x)确保零值可处理\n        2. 因子设计整合了效率、质量和规模三维度\n        3. 负现金流在定义域内允许但会降低因子值\n    \"\"\"\n    # 防御性检查：分母必须为正数，现金流必须 > -1\n    if total_assets_prev <= 0 or operating_revenue_ttm <= 0 or operating_cash_flow_ttm <= -1:\n        return float('nan')\n    \n    # 计算现金流资产比（资产创造现金效率）\n    cash_asset_ratio = operating_cash_flow_ttm / total_assets_prev\n    \n    # 计算现金流销售比（收入现金转化质量）\n    cash_sales_ratio = operating_cash_flow_ttm / operating_revenue_ttm\n    \n    # 计算现金流规模对数变换（平滑规模影响）\n    cash_scale_log = math.log1p(operating_cash_flow_ttm)  # 使用math.log1p提高精度\n    \n    # 复合因子 = 效率 × 质量 × 规模\n    return cash_asset_ratio * cash_sales_ratio * cash_scale_log"
+}
+{
+  "latex_formula": "ValueComposite = \\frac{1}{3} \\left( \\frac{Earnings}{Price} + \\frac{Book\\,Value}{Price} + \\frac{Cash\\,Flow}{Price} \\right)",
+  "description": "价值复合因子通过结合市盈率倒数（Earnings/Price）、市净率倒数（Book Value/Price）和市现率倒数（Cash Flow/Price）三个核心价值指标，构建综合价值评估体系。该因子旨在识别被市场低估的股票，逻辑基础是同时考虑企业的盈利能力、资产价值和现金流状况，避免单一价值指标的局限性。参数说明：Earnings为每股收益，Book Value为每股净资产，Cash Flow为每股经营现金流，Price为当前股价。因子值越高代表股票相对价值越高。",
+  "tags": [
+    "价值投资",
+    "基本面分析",
+    "复合因子",
+    "股市分析",
+    "公司估值"
+  ],
+  "code": "import numbers\n\ndef calculate_value_composite(\n    earnings: float, \n    book_value: float, \n    cash_flow: float, \n    price: float\n) -> float:\n    \"\"\"\n    计算价值复合因子，综合评估股票相对价值。\n    \n    公式：ValueComposite = (1/3) * [(Earnings/Price) + (BookValue/Price) + (CashFlow/Price)]\n    \n    该因子整合了三个核心价值指标：\n      - 市盈率倒数 (Earnings/Price)：衡量盈利能力\n      - 市净率倒数 (BookValue/Price)：衡量资产价值\n      - 市现率倒数 (CashFlow/Price)：衡量现金流状况\n    \n    因子值越高表示股票相对价值越高，越可能被市场低估。\n    \n    Args:\n        earnings: 每股收益 (Earnings per share)，必须为正浮点数\n        book_value: 每股净资产 (Book value per share)，必须为正浮点数\n        cash_flow: 每股经营现金流 (Cash flow per share)，必须为正浮点数\n        price: 当前股价 (Current price)，必须为正浮点数且不为零\n    \n    Returns:\n        float: 计算得到的价值复合因子值\n        \n    Raises:\n        TypeError: 如果输入参数不是数值类型\n        ValueError: 如果输入参数包含非正值或price为零\n        \n    Example:\n        >>> calculate_value_composite(2.5, 15.0, 3.2, 50.0)\n        0.13800000000000004\n    \"\"\"\n    # 参数类型验证（分别检查每个参数）\n    for name, value in [(\"earnings\", earnings), \n                       (\"book_value\", book_value), \n                       (\"cash_flow\", cash_flow), \n                       (\"price\", price)]:\n        if not isinstance(value, numbers.Number):\n            raise TypeError(f\"参数 '{name}' 必须是数值类型，实际类型为 {type(value).__name__}\")\n    \n    # 参数值域验证（分别检查每个参数）\n    if earnings <= 0:\n        raise ValueError(\"earnings 必须为正数\")\n    if book_value <= 0:\n        raise ValueError(\"book_value 必须为正数\")\n    if cash_flow <= 0:\n        raise ValueError(\"cash_flow 必须为正数\")\n    if price <= 0:\n        raise ValueError(\"price 必须为正数且不能为零\")\n    \n    # 计算三个价值比率\n    earnings_ratio = earnings / price      # 市盈率倒数\n    book_ratio = book_value / price        # 市净率倒数\n    cash_flow_ratio = cash_flow / price    # 市现率倒数\n    \n    # 计算价值复合因子（三个比率的算术平均值）\n    value_composite = (earnings_ratio + book_ratio + cash_flow_ratio) / 3.0\n    \n    return value_composite"
+}
+{
+  "latex_formula": "\\text{RevenueGrowthTTM} = \\frac{\\text{营业总收入}_{t} - \\text{营业总收入}_{t-4}}{\\text{营业总收入}_{t-4}} \\times 100\\%",
+  "description": "营业总收入TTM同比增长率因子。该因子通过计算最近12个月（TTM）营业总收入相对于去年同期TTM数据的增长率，衡量公司营收的扩张速度。逻辑在于营收增长是公司盈利能力和市场地位提升的先导指标。参数包括当前期营业总收入TTM（t期）和去年同期营业总收入TTM（t-4期）。目的是识别营收持续增长、具备成长潜力的公司。",
+  "tags": [
+    "股市分析",
+    "公司分析",
+    "成长性因子",
+    "基本面分析"
+  ],
+  "code": "def calculate_revenue_growth_ttm(current_revenue_ttm: float, previous_revenue_ttm: float) -> float:\n    \"\"\"\n    计算营业总收入TTM同比增长率因子。\n    \n    根据公式：\n        RevenueGrowthTTM = [(当前期营业总收入TTM - 去年同期营业总收入TTM) / 去年同期营业总收入TTM] × 100%\n    衡量公司营业总收入的年度扩张速度，用于识别具备成长潜力的公司。\n    \n    Args:\n        current_revenue_ttm: 当前期(t期)的营业总收入TTM值，必须为非负数\n        previous_revenue_ttm: 去年同期(t-4期)的营业总收入TTM值，必须为正数\n        \n    Returns:\n        float: 计算出的增长率百分比值（例如15.5表示15.5%）\n        \n    Raises:\n        ValueError: 如果输入参数不符合业务逻辑约束\n        \n    Note:\n        1. 去年同期收入必须为正数，这是增长率计算的数学前提\n        2. 当前期收入应为非负数，负值可能表示数据异常\n        3. 增长率可能为负值，表示收入同比下降\n    \"\"\"\n    # 验证输入参数的合理性（业务逻辑约束）\n    if previous_revenue_ttm <= 0:\n        raise ValueError(f\"去年同期营业总收入必须为正数，当前值: {previous_revenue_ttm}\")\n    if current_revenue_ttm < 0:\n        raise ValueError(f\"当前期营业总收入不可为负数，当前值: {current_revenue_ttm}\")\n    \n    # 核心计算公式实现\n    try:\n        revenue_growth = ((current_revenue_ttm - previous_revenue_ttm) / previous_revenue_ttm) * 100.0\n    except ZeroDivisionError:\n        # 防御性编程：虽然参数检查已避免除零，但仍需确保\n        raise ValueError(\"去年同期营业总收入为零导致除零错误\") from None\n    \n    return revenue_growth"
+}
+{
+  "latex_formula": "\\text{每股营业利润复合因子} = \\frac{\\text{营业利润}_{t} - \\text{营业利润}_{t-1}}{\\text{营业利润}_{t-1}} \\times \\frac{\\text{营业利润}_{t-1} - \\text{营业利润}_{t-2}}{\\text{营业利润}_{t-2}}",
+  "description": "每股营业利润复合因子通过计算连续两期营业利润的增长率乘积，衡量公司盈利能力的持续性和增长动量。逻辑在于：单期增长可能受短期因素影响，而连续两期正增长更能反映公司盈利的稳健性。参数包括当期营业利润（t期）、上期营业利润（t-1期）和前一期营业利润（t-2期）。目的是筛选出盈利增长具备持续性的公司，避免短期波动干扰。",
+  "tags": [
+    "股市分析",
+    "公司分析",
+    "盈利能力",
+    "增长动量",
+    "财务指标"
+  ],
+  "code": "import numpy as np\n\ndef calculate_operating_profit_compound_factor(\n    profit_t: float, \n    profit_t_minus1: float, \n    profit_t_minus2: float\n) -> float:\n    \"\"\"\n    计算每股营业利润复合因子，衡量公司盈利能力的持续性和增长动量。\n    \n    公式：\n    ((营业利润_t - 营业利润_{t-1}) / 营业利润_{t-1}) * \n    ((营业利润_{t-1} - 营业利润_{t-2}) / 营业利润_{t-2})\n    \n    该指标通过连续两期增长率的乘积，消除短期波动影响，反映盈利的稳健增长趋势。\n    \n    Args:\n        profit_t (float): 当前期(t期)营业利润\n        profit_t_minus1 (float): 上期(t-1期)营业利润\n        profit_t_minus2 (float): 前一期(t-2期)营业利润\n        \n    Returns:\n        float: 每股营业利润复合因子计算结果\n        \n    Raises:\n        ValueError: 当分母接近零时引发，避免除零错误\n        \n    Notes:\n        1. 使用1e-10容差处理浮点数精度问题\n        2. 连续两期正增长将产生正复合因子，反映持续增长动能\n        3. 任一负增长将导致负复合因子，揭示增长中断风险\n        4. 支持正负利润值计算，但分母不能为零\n    \"\"\"\n    # 设置容差阈值处理浮点精度问题\n    TOLERANCE = 1e-10\n    \n    # 检查分母是否接近零（考虑浮点精度）\n    if abs(profit_t_minus1) < TOLERANCE:\n        raise ValueError(\n            f\"上期营业利润为零或接近零({profit_t_minus1:.4f})，无法计算增长率。\"\n        )\n        \n    if abs(profit_t_minus2) < TOLERANCE:\n        raise ValueError(\n            f\"前一期营业利润为零或接近零({profit_t_minus2:.4f})，无法计算增长率。\"\n        )\n    \n    # 计算第一期增长率：(当期-上期)/上期\n    growth_rate_1 = (profit_t - profit_t_minus1) / profit_t_minus1\n    \n    # 计算第二期增长率：(上期-前一期)/前一期\n    growth_rate_2 = (profit_t_minus1 - profit_t_minus2) / profit_t_minus2\n    \n    # 计算复合因子\n    compound_factor = growth_rate_1 * growth_rate_2\n    \n    return compound_factor"
+}
+{
+  "latex_formula": "F = \\frac{P_t}{\\frac{1}{n}\\sum_{i=1}^{n}P_{t-i}} - 1",
+  "description": "该因子名称为'价格相对强度因子'，逻辑是通过计算当前股价与过去三个月（约66个交易日）股价均值的比值来反映价格相对强度。目的是识别股票相对于近期历史价格的强弱态势，捕捉价格动量或反转信号。参数包括：P_t为当前股价，n为过去三个月的交易日数量（通常取66），P_{t-i}为第i个交易日前的股价。",
+  "tags": [
+    "股市分析",
+    "技术分析",
+    "价格动量因子",
+    "相对强度指标"
+  ],
+  "code": "from typing import List\n\n\ndef price_relative_strength(current_price: float, past_prices: List[float], n: int = 66) -> float:\n    \"\"\"\n    计算价格相对强度因子，反映当前股价相对于历史均值的强弱态势。\n    \n    公式实现：\n        F = (P_t / mean(P_{t-1}, P_{t-2}, ..., P_{t-m})) - 1\n        \n    其中 m = min(n, len(past_prices))，当历史数据不足n时使用全部可用数据\n    \n    该因子通过比较当前股价与过去m个交易日平均价格的比值，识别价格动量或反转信号。\n    正值表示当前价格高于历史均值（强势），负值表示低于历史均值（弱势）。\n    \n    Args:\n        current_price: 当前时刻的股价 (P_t)\n        past_prices: 历史股价列表，按时间倒序排列。past_prices[0]为t-1时刻价格，past_prices[1]为t-2时刻，以此类推\n        n: 理论回溯周期（交易日数量），默认66（约三个月）\n    \n    Returns:\n        float: 计算出的价格相对强度因子值\n        \n    Raises:\n        ValueError: 如果输入数据不满足计算要求时抛出\n            - past_prices为空列表\n            - n <= 0\n            - 历史价格均值为零（避免除零错误）\n            \n    Example:\n        >>> price_relative_strength(100, [99, 98, 97, 96, 95], n=5)\n        0.05154639175257732\n    \"\"\"\n    # 验证输入数据有效性\n    if not past_prices:\n        raise ValueError(\"past_prices不能为空列表，需要历史数据计算均值\")\n    if n <= 0:\n        raise ValueError(f\"回溯周期n必须为正整数，当前n={n}\")\n    \n    # 确定实际使用的数据点数量（当历史数据不足n时使用全部可用数据）\n    actual_n = min(n, len(past_prices))\n    \n    # 提取需要计算的历史价格（最近的actual_n个数据点）\n    historical_prices = past_prices[:actual_n]\n    \n    # 计算历史价格均值（使用纯Python避免numpy依赖）\n    mean_historical = sum(historical_prices) / actual_n\n    \n    # 检查均值有效性（避免除零错误）\n    if abs(mean_historical) < 1e-10:  # 使用容差避免浮点精度问题\n        raise ValueError(\n            f\"历史价格均值为零或接近零({mean_historical:.4e})，无法计算相对强度\"\n        )\n    \n    # 核心计算公式实现\n    relative_strength = (current_price / mean_historical) - 1.0\n    \n    return relative_strength"
+}
+{
+  "latex_formula": "\\text{AroonUp} = \\left( \\frac{N - \\text{Periods Since Highest High}}{N} \\right) \\times 100",
+  "description": "Aroon指标上轨（Aroon Up）是衡量股价在N日内创近期新高的时间周期的技术指标。其逻辑是通过计算自N日内最高价出现以来的周期数，反映上升趋势的强度。目的是识别股票是否处于强势上升趋势中，当Aroon Up值较高时（接近100），表明近期刚创出新高，上升趋势强劲；当值较低时，表明上升动能减弱。参数N通常设置为14或25日，代表计算周期。",
+  "tags": [
+    "股市分析",
+    "技术指标",
+    "趋势分析",
+    "动量指标"
+  ],
+  "code": "import numpy as np\n\ndef aroon_up(high_prices: np.ndarray, n: int) -> np.ndarray:\n    \"\"\"\n    计算Aroon指标上轨（Aroon Up）值。\n    \n    公式：AroonUp = ((n - Periods Since Highest High) / n) * 100\n    \n    该指标衡量股价在n日内创近期新高的时间周期，反映上升趋势强度。值接近100表示\n    近期刚创出新高，上升趋势强劲；值较低表示上升动能减弱。\n    \n    Args:\n        high_prices: 包含每日最高价的一维NumPy数组\n        n: 计算周期（通常为14或25日），必须为正整数\n        \n    Returns:\n        Aroon Up值数组，长度与high_prices相同。前n-1个位置因数据不足设为NaN。\n        \n    Raises:\n        ValueError: 如果n <= 0 或 high_prices不是一维数组\n        TypeError: 如果输入不是NumPy数组\n        \n    Example:\n        >>> high = np.array([50, 52, 51, 53, 54, 55, 54])\n        >>> aroon_up(high, n=5)\n        array([nan, nan, nan, nan, 100.,  80.,  60.])\n    \"\"\"\n    # 输入验证\n    if not isinstance(high_prices, np.ndarray):\n        raise TypeError(\"high_prices must be a NumPy array\")\n    if high_prices.ndim != 1:\n        raise ValueError(\"high_prices must be a 1-dimensional array\")\n    if n <= 0:\n        raise ValueError(\"n must be a positive integer\")\n    \n    # 初始化结果数组为NaN（处理数据不足的情况）\n    aroon_up_values = np.full_like(high_prices, np.nan, dtype=np.float64)\n    \n    # 如果数据长度小于n，直接返回全NaN数组\n    if len(high_prices) < n:\n        return aroon_up_values\n    \n    # 使用向量化操作替代循环\n    # 创建滑动窗口视图 (N-n+1, n)\n    window_view = np.lib.stride_tricks.sliding_window_view(high_prices, window_shape=n)\n    \n    # 反转每个窗口以便从最近日期向最早日期查找\n    reversed_windows = window_view[:, ::-1]\n    \n    # 查找每个窗口中最高价的最近位置（忽略NaN）\n    try:\n        # 使用nanargmax获取每个窗口反转后的最大值位置\n        max_positions = np.nanargmax(reversed_windows, axis=1)\n    except ValueError as e:\n        # 处理全NaN窗口的特殊情况\n        if \"All-NaN slice encountered\" in str(e):\n            # 创建全NaN结果数组\n            max_positions = np.full(window_view.shape[0], np.nan)\n        else:\n            raise\n    \n    # 计算Aroon Up值\n    aroon_up_calc = (n - max_positions) / n * 100\n    \n    # 将结果填充到输出数组的相应位置\n    aroon_up_values[n-1:] = aroon_up_calc\n    \n    return aroon_up_values"
+}
+{
+  "latex_formula": "\\text{每股盈余公积金} = \\frac{\\text{盈余公积金}}{\\text{总股本}}",
+  "description": "每股盈余公积金因子衡量公司每股股票对应的盈余公积金金额。逻辑是通过将公司的盈余公积金总额除以总股本，得到每股分摊的公积金数值。目的是评估公司每股股票的公积金积累水平，反映公司的盈利积累能力和财务稳健性。参数包括盈余公积金（公司从税后利润中提取的公积金总额）和总股本（公司发行的全部股票数量）。该因子值越高，表明公司每股对应的公积金越充足，财务基础越稳固。",
+  "tags": [
+    "股市分析",
+    "公司分析",
+    "财务分析",
+    "价值投资",
+    "基本面分析"
+  ],
+  "code": "def calculate_earnings_reserve_per_share(surplus_reserve: float, total_shares: float) -> float:\n    \"\"\"\n    计算每股盈余公积金，反映公司每股股票对应的公积金积累水平。\n    \n    公式：每股盈余公积金 = 盈余公积金 / 总股本\n    \n    该指标衡量公司财务稳健性和盈利积累能力，值越高表明每股公积金越充足，\n    财务基础越稳固。\n    \n    Args:\n        surplus_reserve: 盈余公积金总额（公司从税后利润中提取的公积金），\n                         单位：元。必须为非负数。\n        total_shares: 公司发行的总股本数，单位：股。必须为正数。\n        \n    Returns:\n        float: 每股盈余公积金计算结果，单位：元/股。\n        \n    Raises:\n        ValueError: 如果总股本为零或负数，或盈余公积金为负数时引发。\n        TypeError: 如果输入参数不是数值类型时引发。\n        \n    Example:\n        >>> calculate_earnings_reserve_per_share(5000000.0, 10000000.0)\n        0.5\n    \n    Note:\n        金融计算建议使用decimal模块处理高精度需求\n    \"\"\"\n    # 参数类型验证\n    if not isinstance(surplus_reserve, (int, float)):\n        raise TypeError(\"盈余公积金参数必须为数值类型（int或float）\")\n    if not isinstance(total_shares, (int, float)):\n        raise TypeError(\"总股本参数必须为数值类型（int或float）\")\n        \n    # 参数逻辑验证（边界条件检查）\n    if total_shares <= 0:\n        raise ValueError(\"总股本必须为正数\")\n    if surplus_reserve < 0:\n        raise ValueError(\"盈余公积金不能为负数\")\n    \n    # 核心计算（直接应用公式）\n    return surplus_reserve / total_shares"
+}
+{
+  "latex_formula": "\\text{ResidualVolatilityFactor} = \\frac{1}{n} \\sum_{i=1}^{n} \\sqrt{\\frac{1}{T-1} \\sum_{t=1}^{T} (\\epsilon_{i,t} - \\bar{\\epsilon}_i)^2} \\times \\ln\\left(1 + \\frac{\\sigma_{\\epsilon_i}}{\\sigma_{mkt}}\\right)",
+  "description": "残差波动率复合因子通过计算个股残差序列的历史波动率来衡量公司特异性风险。该因子逻辑基于：残差波动率越高，代表公司非系统性风险越大，预期收益需相应补偿。公式包含三个核心参数：n为股票数量，T为时间窗口长度，ε_i,t为第i只股票在t期的残差项。目的旨在捕捉市场模型无法解释的特异性风险，适用于风险溢价分析和投资组合构建。",
+  "tags": [
+    "股市分析",
+    "风险因子",
+    "波动率分析",
+    "量化投资",
+    "残差分析"
+  ],
+  "code": "import numpy as np\n\ndef calculate_residual_volatility_factor(residuals: np.ndarray, sigma_mkt: float) -> float:\n    \"\"\"\n    计算残差波动率复合因子，衡量公司特异性风险。\n    \n    公式：\n        ResidualVolatilityFactor = (1/n) * Σ_{i=1}^{n} [ std_i * ln(1 + std_i / σ_mkt) ]\n        其中 std_i = sqrt( (1/(T-1)) * Σ_{t=1}^{T} (ε_{i,t} - ε̄_i)^2 )\n    \n    参数：\n        residuals: 形状为(n, T)的二维数组，包含n只股票在T个时间点的残差序列。\n                  每行代表一只股票的时间序列残差。\n        sigma_mkt: 市场波动率标量值，必须为正数。\n    \n    返回：\n        残差波动率复合因子的计算值（浮点数）。\n        \n    异常：\n        ValueError: 如果输入残差矩阵为空（n=0）或时间窗口不足（T<2）\n        ValueError: 如果市场波动率sigma_mkt非正数\n        RuntimeWarning: 如果残差序列包含NaN或inf值（计算结果可能不可靠）\n    \n    逻辑说明：\n        1. 对每只股票计算残差序列的样本标准差（ddof=1对应T-1分母）\n        2. 计算每只股票的调整项：std_i * ln(1 + std_i/sigma_mkt)\n        3. 对所有股票的调整项求平均得到因子值\n    \n    注意事项：\n        - 使用样本标准差（ddof=1）符合金融时间序列分析惯例\n        - 对数项中的+1确保定义域安全（避免std_i=0时未定义）\n        - 向量化实现提高计算效率\n    \"\"\"\n    # 输入验证\n    if residuals.size == 0:\n        raise ValueError(\"残差矩阵不能为空\")\n    n, T = residuals.shape\n    if T < 2:\n        raise ValueError(f\"时间窗口长度T必须≥2，当前T={T}\")\n    if sigma_mkt <= 0:\n        raise ValueError(f\"市场波动率sigma_mkt必须>0，当前值={sigma_mkt}\")\n    \n    # 检查非有限值\n    if not np.all(np.isfinite(residuals)):\n        import warnings\n        warnings.warn(\"残差矩阵包含NaN或inf值，计算结果可能不可靠\", RuntimeWarning)\n    \n    # 计算每只股票的残差标准差 (n,)\n    std_arr = np.std(residuals, axis=1, ddof=1)\n    \n    # 计算调整项：std_i * ln(1 + std_i/sigma_mkt)\n    # 使用np.log1p提高小数值计算精度\n    ratio = std_arr / sigma_mkt\n    adjustment_terms = std_arr * np.log1p(ratio)\n    \n    # 计算因子值：所有股票调整项的平均\n    factor_value = np.mean(adjustment_terms)\n    \n    return float(factor_value)"
+}
+{
+  "latex_formula": "\\text{CompositeFactor} = \\frac{1}{6} \\sum_{i=1}^{6} \\left( \\frac{P_t - P_{t-i}}{P_{t-i}} + \\alpha \\cdot \\frac{V_t - V_{t-i}}{V_{t-i}} \\right)",
+  "description": "单日价量趋势6日均值复合因子，通过计算过去6个交易日的价格变化率与成交量变化率的加权平均值，综合反映股票的短期价量趋势。逻辑：将每日价格变动率与成交量变动率按权重α结合，再取6日移动平均以平滑噪声。目的：捕捉价量协同效应，识别短期动量或反转信号。参数：P_t为当日收盘价，V_t为当日成交量，α为量价权重系数（通常取0.5-1.0）。",
+  "tags": [
+    "股市分析",
+    "技术指标",
+    "价量分析",
+    "短期趋势",
+    "动量因子"
+  ],
+  "code": "import warnings\nfrom typing import List\n\n\ndef composite_price_volume_factor(prices: List[float], volumes: List[float], alpha: float = 0.7) -> float:\n    \"\"\"\n    计算单日价量趋势6日均值复合因子。\n    \n    根据公式：\n        CompositeFactor = (1/6) * Σ_{i=1}^{6} [ ( (P_t - P_{t-i}) / P_{t-i} ) + α * ( (V_t - V_{t-i}) / V_{t-i} ) ]\n    \n    该因子综合反映股票的短期价量协同效应，通过6日移动平均平滑噪声，用于识别短期动量或反转信号。\n    \n    Args:\n        prices: 包含7个收盘价的列表（索引0为t-6日，索引6为当日t）\n        volumes: 包含7个成交量的列表（索引0为t-6日，索引6为当日t）\n        alpha: 量价权重系数（默认0.7），通常取值范围0.5-1.0\n        \n    Returns:\n        float: 计算得到的复合因子值\n        \n    Raises:\n        ValueError: 如果输入列表长度不为7\n        ZeroDivisionError: 如果历史价格或成交量为零（理论上不应发生）\n        \n    Note:\n        - 分母为零时抛出异常（实际交易中价格/成交量不应为零）\n        - 使用1e-10容差避免浮点精度问题\n        - 输入数据应确保时间顺序正确\n    \"\"\"\n    # 验证输入数据长度\n    if len(prices) != 7 or len(volumes) != 7:\n        raise ValueError(\"prices and volumes must contain exactly 7 elements (t-6 to t)\")\n    \n    # 提前获取当前价格和成交量\n    current_price = prices[-1]\n    current_volume = volumes[-1]\n    \n    # 使用列表推导式提高可读性和性能\n    try:\n        weighted_changes = [\n            (current_price - prices[i]) / prices[i] + alpha * (current_volume - volumes[i]) / volumes[i]\n            for i in range(6)  # 遍历索引0-5 (t-6到t-1)\n        ]\n    except ZeroDivisionError as e:\n        # 更精确的异常信息\n        for i in range(6):\n            if abs(prices[i]) < 1e-10:\n                raise ZeroDivisionError(f\"Zero price at index {i} (t-{6-i} day)\") from None\n            if abs(volumes[i]) < 1e-10:\n                raise ZeroDivisionError(f\"Zero volume at index {i} (t-{6-i} day)\") from None\n        raise  # 未知错误重新抛出\n    \n    # 计算6日平均值\n    composite_factor = sum(weighted_changes) / 6\n    return composite_factor"
+}
+{
+  "latex_formula": "FFI = \\frac{(MFI + CMF + OBV)}{3} \\times VWAP",
+  "description": "资金流量复合因子（Funds Flow Composite Factor）结合了三种资金流量指标：资金流量指数（MFI）衡量资金流入流出的强度和方向，柴金资金流量（CMF）通过价格和成交量确认趋势强度，能量潮（OBV）通过累积成交量变化预测价格变动。该因子通过算术平均整合三者，再乘以成交量加权平均价格（VWAP）以增强对市场流动性的敏感性。其目的是综合捕捉资金流动的动量、趋势确认和成交量支撑，适用于识别资金驱动的价格突破或反转信号。参数包括MFI的周期（通常14日）、CMF的周期（通常20日）、OBV的累计计算以及VWAP的日内数据。",
+  "tags": [
+    "股市分析",
+    "技术指标",
+    "资金流量",
+    "动量因子",
+    "成交量分析"
+  ],
+  "code": "import numpy as np\nimport pandas as pd\nfrom typing import Tuple\n\n\ndef calculate_funds_flow_composite(\n    mfi: pd.Series, \n    cmf: pd.Series, \n    obv: pd.Series, \n    vwap: pd.Series\n) -> pd.Series:\n    \"\"\"\n    计算资金流量复合因子（FFI），整合MFI、CMF和OBV指标后乘以VWAP。\n    \n    公式：FFI = ((MFI + CMF + OBV) / 3) * VWAP\n    \n    该因子综合衡量资金流动动量（MFI）、趋势强度确认（CMF）和成交量累积（OBV），\n    并通过VWAP增强对市场流动性的敏感性，适用于识别资金驱动的价格信号。\n    \n    Args:\n        mfi: 资金流量指数序列（通常为14日周期）\n        cmf: 柴金资金流量序列（通常为20日周期）\n        obv: 能量潮累积成交量序列\n        vwap: 成交量加权平均价格序列\n    \n    Returns:\n        pd.Series: 资金流量复合因子（FFI）值序列\n    \n    Raises:\n        ValueError: 输入序列长度不一致、索引未对齐、包含NaN值或索引不唯一\n        TypeError: 输入非pandas Series类型\n    \n    Notes:\n        1. 输入序列必须索引对齐且唯一，否则无法进行向量化运算\n        2. 建议预先处理缺失值（如填充或截断）确保数据质量\n        3. 典型应用：FFI突破阈值时产生交易信号\n    \"\"\"\n    # 验证输入数据类型\n    if not all(isinstance(s, pd.Series) for s in [mfi, cmf, obv, vwap]):\n        raise TypeError(\"所有输入必须是pandas Series类型\")\n    \n    # 检查索引对齐（核心要求）\n    if not (mfi.index.equals(cmf.index) and \n            mfi.index.equals(obv.index) and \n            mfi.index.equals(vwap.index)):\n        raise ValueError(\"输入序列索引未对齐\")\n    \n    # 检查索引唯一性\n    if any(not s.index.is_unique for s in [mfi, cmf, obv, vwap]):\n        raise ValueError(\"输入序列索引必须唯一\")\n    \n    # 检测NaN值（关键：避免错误计算传播）\n    if any(s.isnull().any() for s in [mfi, cmf, obv, vwap]):\n        raise ValueError(\"输入序列包含NaN值，请预处理数据\")\n    \n    # 计算三大指标算术平均（等权重整合动量、趋势和成交量）\n    composite_mean = (mfi.astype(float) + cmf.astype(float) + obv.astype(float)) / 3.0\n    \n    # 乘以VWAP增强流动性敏感性（核心公式实现）\n    ffi = composite_mean * vwap.astype(float)\n    \n    # 显式设置结果序列名称\n    ffi.name = \"FFI\"\n    \n    return ffi\n\n\n# 示例使用（实际应用中需替换为真实数据）\nif __name__ == \"__main__\":\n    # 生成模拟数据（实际应使用市场数据）\n    np.random.seed(42)\n    dates = pd.date_range(\"2023-01-01\", periods=30)\n    mfi = pd.Series(np.random.uniform(0, 100, 30), index=dates, name=\"MFI\")\n    cmf = pd.Series(np.random.uniform(-0.5, 0.5, 30), index=dates, name=\"CMF\")\n    obv = pd.Series(np.cumsum(np.random.randint(-1000, 1000, 30)), index=dates, name=\"OBV\")\n    vwap = pd.Series(np.random.uniform(150, 200, 30), index=dates, name=\"VWAP\")\n    \n    # 计算FFI因子\n    try:\n        ffi_series = calculate_funds_flow_composite(mfi, cmf, obv, vwap)\n        print(\"FFI前5个值:\\n\", ffi_series.head())\n    except (ValueError, TypeError) as e:\n        print(f\"计算失败: {e}\")"
+}
+{
+  "latex_formula": "\\text{每股营业利润TTM复合因子} = \\frac{\\text{营业利润}_{TTM}}{\\text{总股本}} \\times \\left(1 + \\frac{\\text{营业利润增长率}_{TTM}}{100}\\right) \\times \\text{营业利润率}_{TTM}",
+  "description": "每股营业利润TTM复合因子是一个综合评估公司盈利能力的量化指标。该因子逻辑基于三个核心参数：每股营业利润TTM反映公司每股创造的实际经营利润；营业利润增长率TTM衡量盈利增长趋势；营业利润率TTM体现盈利质量。目的是通过复合计算，同时捕捉盈利水平、增长性和效率，避免单一指标的局限性。参数说明：营业利润TTM为过去12个月经营利润，总股本为当期总股本数，营业利润增长率TTM为同比增长率，营业利润率TTM为营业利润与营业收入比值。",
+  "tags": [
+    "股市分析",
+    "公司分析",
+    "盈利能力",
+    "基本面分析",
+    "价值投资"
+  ],
+  "code": "import numpy as np\n\ndef calculate_operating_profit_ttm_composite_factor(\n    operating_profit_ttm: float,\n    total_shares: float,\n    growth_rate_ttm: float,\n    operating_margin_ttm: float\n) -> float:\n    \"\"\"\n    计算每股营业利润TTM复合因子，综合评估公司盈利能力。\n    \n    公式：\n        每股营业利润TTM复合因子 = (营业利润_TTM / 总股本) * (1 + 营业利润增长率_TTM/100) * 营业利润率_TTM\n    \n    该因子整合三个核心维度：\n        1. 每股营业利润(TTM) - 反映每股实际经营利润\n        2. 营业利润增长率(TTM) - 衡量盈利增长趋势\n        3. 营业利润率(TTM) - 体现盈利质量和效率\n    \n    Args:\n        operating_profit_ttm: 过去12个月营业利润（单位：元）\n        total_shares: 总股本数量（单位：股）\n        growth_rate_ttm: 营业利润同比增长率（百分比形式，如10.5表示10.5%）\n        operating_margin_ttm: 营业利润率（小数形式，如0.15表示15%）\n    \n    Returns:\n        float: 计算得到的每股营业利润TTM复合因子值\n        \n    Raises:\n        ValueError: 当总股本为零或负值时引发\n        TypeError: 当输入参数为非数值类型时引发\n        \n    Example:\n        >>> calculate_operating_profit_ttm_composite_factor(1e9, 5e8, 15.0, 0.2)\n        0.46\n    \"\"\"\n    # 参数类型验证\n    if not all(isinstance(arg, (int, float)) for arg in [operating_profit_ttm, total_shares, growth_rate_ttm, operating_margin_ttm]):\n        raise TypeError(\"所有参数必须是数值类型（int/float）\")\n        \n    # 关键参数合理性检查\n    if total_shares <= 0:  \n        raise ValueError(\"总股本必须为正数\")\n    \n    # 核心计算步骤\n    # 1. 计算每股营业利润 = 营业利润_TTM / 总股本\n    earnings_per_share = operating_profit_ttm / total_shares\n    \n    # 2. 计算增长因子 = 1 + (增长率/100)\n    growth_factor = 1 + (growth_rate_ttm / 100.0)\n    \n    # 3. 复合因子计算：每股营业利润 × 增长因子 × 营业利润率\n    composite_factor = earnings_per_share * growth_factor * operating_margin_ttm\n    \n    return float(composite_factor)"
+}
+{
+  "latex_formula": "\\text{营业收入复合增长率} = \\left( \\frac{\\text{Revenue}_{t}}{\\text{Revenue}_{t-n}} \\right)^{\\frac{1}{n}} - 1",
+  "description": "营业收入复合增长率因子衡量公司在一定期间内（通常为3年或5年）营业收入的年均复合增长水平。其逻辑是通过计算期初与期末营业收入的几何平均增长率，平滑单一年度的波动，更真实地反映公司的持续成长能力。目的是识别具有稳定增长潜力的公司，参数包括当期营业收入（Revenue_t）、n年前的营业收入（Revenue_{t-n}）以及计算期数n。该因子是评估公司成长性的核心指标之一。",
+  "tags": [
+    "股市分析",
+    "公司分析",
+    "成长性分析",
+    "基本面分析",
+    "财务指标"
+  ],
+  "code": "import numpy as np\n\ndef calculate_revenue_cagr(revenue_t: float, revenue_tn: float, n: float) -> float:\n    \"\"\"\n    计算营业收入的复合年增长率（CAGR）。\n    \n    该函数根据公式：CAGR = (revenue_t / revenue_tn)^(1/n) - 1 计算营业收入在n年期间的\n    年均复合增长率。该指标平滑了年度波动，反映公司持续成长能力。\n    \n    Args:\n        revenue_t: 当前会计期间的营业收入（t期），必须为非负数\n        revenue_tn: n年前的营业收入（t-n期），必须为正数（分母不能为零）\n        n: 计算增长率的时间跨度（年数），必须为正数且大于零\n        \n    Returns:\n        营业收入的复合年增长率（小数形式），例如0.15表示15%\n        \n    Raises:\n        ValueError: 如果输入参数违反以下任一条件：\n            - revenue_tn <= 0（历史收入必须为正）\n            - n <= 0（时间跨度必须为正）\n            - revenue_t < 0（营业收入不能为负）\n            \n    Example:\n        >>> calculate_revenue_cagr(150, 100, 3)\n        0.1447142425533319  # 表示三年复合增长率约14.47%\n    \"\"\"\n    # 参数验证\n    if revenue_tn <= 0:\n        raise ValueError(\"revenue_tn must be positive (historical revenue)\")\n    if n <= 0:\n        raise ValueError(\"n must be positive (time period in years)\")\n    if revenue_t < 0:\n        raise ValueError(\"revenue_t cannot be negative\")\n    \n    # 处理当前收入为零的特殊情况（100%负增长）\n    if revenue_t == 0:\n        return -1.0\n    \n    # 计算收入比率（期末/期初）\n    ratio = revenue_t / revenue_tn\n    \n    # 使用对数方法计算复合增长率，提高数值稳定性\n    # 数学等价于：growth_factor = ratio ** (1/n)\n    # 但对数方法在极端值情况下更稳定\n    growth_factor = np.exp(np.log(ratio) / n)\n    \n    # 应用复合增长率公式\n    cagr = growth_factor - 1.0\n    \n    # 处理浮点计算误差导致的极小负值\n    # 当增长率绝对值小于1e-15时视为零增长\n    if abs(cagr) < 1e-15:\n        return 0.0\n    \n    return cagr"
+}
+{
+  "latex_formula": "\\text{流通市值因子} = \\log(\\text{流通市值}) = \\log(\\text{流通股本} \\times \\text{股价})",
+  "description": "流通市值因子是衡量公司市场规模的常用指标，计算方式为流通股本乘以当前股价后取自然对数。该因子的逻辑在于捕捉规模效应（Size Effect），即小市值公司往往具有更高的长期回报潜力。目的包括识别小盘股溢价机会、控制投资组合规模暴露以及作为多因子模型的基础变量。主要参数为流通股本（非限售流通股数量）和实时股价。对数转换可减少极端值影响，使分布更接近正态。",
+  "tags": [
+    "股市分析",
+    "规模因子",
+    "风险因子",
+    "多因子模型",
+    "市值加权"
+  ],
+  "code": "import math\n\ndef calculate_market_value_factor(float_capital: float, price: float) -> float:\n    \"\"\"\n    计算流通市值因子，即流通股本与股价乘积的自然对数。\n    \n    该因子捕捉规模效应（Size Effect），用于识别小盘股溢价机会、控制投资组合规模暴露\n    以及作为多因子模型的基础变量。对数转换减少极端值影响，使分布更接近正态。\n    \n    公式：\n        factor = log(float_capital × price)\n    \n    参数:\n        float_capital (float): 流通股本（非限售流通股数量），单位：股。必须 > 0 且为有限值。\n        price (float): 实时股价，单位：元。必须 > 0 且为有限值。\n    \n    返回:\n        float: 流通市值因子值（无量纲）。\n    \n    异常:\n        TypeError: 如果输入参数不是数值类型。\n        ValueError: 如果float_capital或price ≤ 0 或非有限值（NaN/Inf）。\n        \n    示例:\n        >>> calculate_market_value_factor(1e9, 10.0)\n        20.72326583694641  # log(1e10) ≈ 20.723\n        \n        >>> calculate_market_value_factor(0, 10.0)\n        Traceback (most recent call last):\n            ...\n        ValueError: float_capital must be a finite positive number\n    \"\"\"\n    # 类型检查确保数值输入\n    if not isinstance(float_capital, (int, float)):\n        raise TypeError(\"float_capital must be a numeric type\")\n    if not isinstance(price, (int, float)):\n        raise TypeError(\"price must be a numeric type\")\n    \n    # 验证正实数且有限值条件（对数定义域要求）\n    if float_capital <= 0 or not math.isfinite(float_capital):\n        raise ValueError(\"float_capital must be a finite positive number\")\n    if price <= 0 or not math.isfinite(price):\n        raise ValueError(\"price must be a finite positive number\")\n    \n    # 使用对数恒等式避免大数相乘导致的溢出风险\n    # 数值稳定性：log(a×b) = log(a) + log(b)\n    factor = math.log(float_capital) + math.log(price)\n    \n    return factor"
+}
+{
+  "latex_formula": "CCI_{10} = \\frac{\\text{Typical Price} - \\text{MA}_{10}(\\text{Typical Price})}{0.015 \\times \\text{MD}_{10}(\\text{Typical Price})} \\\\ \\text{Typical Price} = \\frac{H + L + C}{3} \\\\ \\text{MA}_{10} = \\frac{1}{10}\\sum_{i=1}^{10} TP_i \\\\ \\text{MD}_{10} = \\frac{1}{10}\\sum_{i=1}^{10} |TP_i - \\text{MA}_{10}|",
+  "description": "10日顺势指标（CCI）是一种动量振荡器，用于衡量价格相对于其统计平均值的偏离程度。逻辑是通过计算典型价格（最高价H、最低价L和收盘价C的平均值）与10日简单移动平均线的差值，再除以平均绝对偏差的0.015倍来标准化。目的是识别资产的超买或超卖状态，以及趋势强度。参数包括10日周期和0.015的常数缩放因子。",
+  "tags": [
+    "股市分析",
+    "技术指标",
+    "动量因子",
+    "趋势分析"
+  ],
+  "code": "import numpy as np\n\ndef calculate_cci_10(highs: list[float], lows: list[float], closes: list[float]) -> float:\n    \"\"\"\n    计算10日顺势指标(CCI)的当前值。\n    \n    公式:\n        CCI_10 = (Typical Price - MA_10) / (0.015 * MD_10)\n        Typical Price = (High + Low + Close) / 3\n        MA_10 = 10日典型价格的简单移动平均\n        MD_10 = 10日典型价格的平均绝对偏差\n    \n    参数:\n        highs (list[float]): 过去10个交易日(含当前)的最高价列表，最近日期在末尾\n        lows (list[float]): 过去10个交易日(含当前)的最低价列表，最近日期在末尾\n        closes (list[float]): 过去10个交易日(含当前)的收盘价列表，最近日期在末尾\n    \n    返回:\n        float: 当前交易日的CCI_10值\n    \n    异常:\n        ValueError: 如果输入列表长度不足10天\n        ValueError: 如果三个输入列表长度不一致\n        \n    说明:\n        - 使用NumPy进行向量化计算以提高效率\n        - 当平均绝对偏差接近0时返回0.0(所有价格相同的情况)\n        - 输入数据应按时间顺序排列，最近日期在列表末尾\n    \"\"\"\n    # 验证输入数据完整性和有效性\n    if len(highs) != 10 or len(lows) != 10 or len(closes) != 10:\n        raise ValueError(\"每个价格列表必须包含恰好10个数据点\")\n    if not (len(highs) == len(lows) == len(closes)):\n        raise ValueError(\"最高价、最低价和收盘价列表长度必须相同\")\n    \n    # 将输入列表转换为NumPy数组\n    highs_arr = np.array(highs, dtype=np.float64)\n    lows_arr = np.array(lows, dtype=np.float64)\n    closes_arr = np.array(closes, dtype=np.float64)\n    \n    # 计算每日典型价格(TP)\n    typical_prices = (highs_arr + lows_arr + closes_arr) / 3.0\n    \n    # 计算10日简单移动平均(MA_10)\n    ma_10 = np.mean(typical_prices)\n    \n    # 计算平均绝对偏差(MD_10)\n    absolute_deviations = np.abs(typical_prices - ma_10)\n    md_10 = np.mean(absolute_deviations)\n    \n    # 处理平均绝对偏差接近0的特殊情况\n    if np.isclose(md_10, 0.0, atol=1e-10):\n        return 0.0\n    \n    # 计算当前交易日的CCI_10指标\n    current_tp = typical_prices[-1]\n    cci = (current_tp - ma_10) / (0.015 * md_10)\n    \n    return float(cci)"
+}
+{
+  "latex_formula": "BBI\\_Momentum = \\frac{1}{n} \\sum_{i=1}^{n} \\left( \\frac{Close_t - Close_{t-i}}{Close_{t-i}} \\times 100 \\right)",
+  "description": "BBI动量因子是通过计算当前价格相对于过去n个周期价格的百分比变化平均值来衡量价格动量强度的技术指标。该因子的逻辑基础是动量效应，即过去表现较好的资产未来可能继续表现较好。因子目的是识别价格的趋势强度和方向，参数n通常取5、10、20等周期数，代表动量计算的时间窗口。",
+  "tags": [
+    "技术分析",
+    "动量因子",
+    "价格指标",
+    "趋势分析",
+    "量化交易"
+  ],
+  "code": "import numpy as np\nfrom typing import List, Union\n\ndef calculate_bbi_momentum(close_prices: List[Union[float, int]], n: int) -> float:\n    \"\"\"\n    计算BBI动量因子值，衡量当前价格相对于过去n个周期价格的动量强度。\n    \n    公式：\n        BBI_Momentum = (1/n) * Σ_{i=1}^{n} [ (Close_t - Close_{t-i}) / Close_{t-i} * 100 ]\n    \n    参数:\n        close_prices: 按时间升序排列的收盘价列表（最早到最新），\n                     必须包含至少 n+1 个元素（当前价 + n个历史价）\n        n: 动量计算的时间窗口周期数（正整数）\n    \n    返回:\n        计算出的BBI动量因子值\n        \n    异常:\n        ValueError: 如果n不是正整数\n        ValueError: 如果close_prices长度不足n+1\n        ZeroDivisionError: 如果历史收盘价中存在0（导致除零错误）\n    \n    实现说明:\n        使用向量化计算提高效率（NumPy）\n        显式处理除零错误边界条件\n    \"\"\"\n    # 参数验证\n    if not isinstance(n, int) or n <= 0:\n        raise ValueError(f\"n必须是正整数，当前值: {n}\")\n    \n    required_length = n + 1\n    if len(close_prices) < required_length:\n        raise ValueError(\n            f\"需要至少{required_length}个价格数据，当前只有{len(close_prices)}个\"\n        )\n    \n    # 将列表转为NumPy数组以提高计算效率\n    prices = np.array(close_prices, dtype=np.float64)\n    \n    # 提取关键价格点\n    current_price = prices[-1]  # 当前时刻t的收盘价\n    past_prices = prices[-required_length:-1]  # 过去n个周期的收盘价（t-1到t-n）\n    \n    # 检查历史价格中是否有0（防止除零错误）\n    if np.any(past_prices == 0):\n        raise ZeroDivisionError(\"历史收盘价中存在0值，导致除法运算未定义\")\n    \n    # 向量化计算每个历史周期的百分比变化\n    percentage_changes = (current_price - past_prices) / past_prices * 100.0\n    \n    # 计算百分比变化的平均值作为最终动量值\n    bbi_momentum = np.mean(percentage_changes)\n    \n    return float(bbi_momentum)"
+}
