@@ -1,0 +1,2 @@
+# finamic_factors_function_maker
+简单地尝试多线程（虽然是python中的多进程模拟多线程），和pydanic的一些方法实施多agent协作，用来创造量化交易因子并生成相应的可复用函数。
